@@ -1,0 +1,16 @@
+{
+  "name": "PARTY-HUB – Partyspiele",
+  "short_name": "PARTY-HUB",
+  "description": "Partyspiele mit Freunden: Party-Brett in 3D, Quiz, Montagsmaler, Spion & über 25 Minispiele – lokal oder online.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "lang": "de",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

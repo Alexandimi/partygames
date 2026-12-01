@@ -1,0 +1,452 @@
+[
+ {
+  "q": "Wie viele Beine hat eine Spinne?",
+  "a": "8",
+  "w": [
+   "6",
+   "10",
+   "4"
+  ],
+  "level": 1
+ },
+ {
+  "q": "Welche Farbe entsteht, wenn man Blau und Gelb mischt?",
+  "a": "Grün",
+  "w": [
+   "Lila",
+   "Orange",
+   "Braun"
+  ],
+  "level": 1
+ },
+ {
+  "q": "Wie heißt die Hauptstadt von Frankreich?",
+  "a": "Paris",
+  "w": [
+   "Lyon",
+   "Marseille",
+   "Nizza"
+  ],
+  "level": 1
+ },
+ {
+  "q": "Wie viele Minuten hat eine Stunde?",
+  "a": "60",
+  "w": [
+   "100",
+   "30",
+   "90"
+  ],
+  "level": 1
+ },
+ {
+  "q": "Welches Tier macht „Muh“?",
+  "a": "Kuh",
+  "w": [
+   "Schaf",
+   "Ziege",
+   "Pferd"
+  ],
+  "level": 1
+ },
+ {
+  "q": "Wie nennt man gefrorenes Wasser?",
+  "a": "Eis",
+  "w": [
+   "Dampf",
+   "Nebel",
+   "Tau"
+  ],
+  "level": 1
+ },
+ {
+  "q": "Wie viele Tage hat eine Woche?",
+  "a": "7",
+  "w": [
+   "5",
+   "6",
+   "8"
+  ],
+  "level": 1
+ },
+ {
+  "q": "Auf welchem Kontinent liegt Ägypten?",
+  "a": "Afrika",
+  "w": [
+   "Asien",
+   "Europa",
+   "Südamerika"
+  ],
+  "level": 1
+ },
+ {
+  "q": "Welche Währung hat Deutschland heute?",
+  "a": "Euro",
+  "w": [
+   "D-Mark",
+   "Franken",
+   "Pfund"
+  ],
+  "level": 1
+ },
+ {
+  "q": "Wie viele Spieler einer Fußballmannschaft stehen gleichzeitig auf dem Platz?",
+  "a": "11",
+  "w": [
+   "10",
+   "9",
+   "12"
+  ],
+  "level": 1
+ },
+ {
+  "q": "Welches Organ pumpt das Blut durch den Körper?",
+  "a": "Herz",
+  "w": [
+   "Lunge",
+   "Leber",
+   "Niere"
+  ],
+  "level": 1
+ },
+ {
+  "q": "Welche Jahreszeit folgt auf den Winter?",
+  "a": "Frühling",
+  "w": [
+   "Sommer",
+   "Herbst",
+   "Regenzeit"
+  ],
+  "level": 1
+ },
+ {
+  "q": "Wie nennt man ein junges Schaf?",
+  "a": "Lamm",
+  "w": [
+   "Kalb",
+   "Fohlen",
+   "Ferkel"
+  ],
+  "level": 1
+ },
+ {
+  "q": "Was ist das Gegenteil von „heiß“?",
+  "a": "kalt",
+  "w": [
+   "warm",
+   "nass",
+   "laut"
+  ],
+  "level": 1
+ },
+ {
+  "q": "Welches Land hat die Form eines Stiefels?",
+  "a": "Italien",
+  "w": [
+   "Spanien",
+   "Griechenland",
+   "Portugal"
+  ],
+  "level": 1
+ },
+ {
+  "q": "Wie heißt die Hauptstadt von Australien?",
+  "a": "Canberra",
+  "w": [
+   "Sydney",
+   "Melbourne",
+   "Perth"
+  ],
+  "level": 2
+ },
+ {
+  "q": "Welches chemische Symbol hat Gold?",
+  "a": "Au",
+  "w": [
+   "Ag",
+   "Go",
+   "Gd"
+  ],
+  "level": 2
+ },
+ {
+  "q": "In welchem Jahr fiel die Berliner Mauer?",
+  "a": "1989",
+  "w": [
+   "1990",
+   "1987",
+   "1991"
+  ],
+  "level": 2
+ },
+ {
+  "q": "Wer malte die „Mona Lisa“?",
+  "a": "Leonardo da Vinci",
+  "w": [
+   "Michelangelo",
+   "Raffael",
+   "Rembrandt"
+  ],
+  "level": 2
+ },
+ {
+  "q": "Wie viele Bundesländer hat Deutschland?",
+  "a": "16",
+  "w": [
+   "15",
+   "14",
+   "17"
+  ],
+  "level": 2
+ },
+ {
+  "q": "Welcher Planet ist der größte unseres Sonnensystems?",
+  "a": "Jupiter",
+  "w": [
+   "Saturn",
+   "Neptun",
+   "Uranus"
+  ],
+  "level": 2
+ },
+ {
+  "q": "Welcher Fluss fließt durch Hamburg?",
+  "a": "Elbe",
+  "w": [
+   "Weser",
+   "Rhein",
+   "Donau"
+  ],
+  "level": 2
+ },
+ {
+  "q": "Wie viele Herzen hat ein Oktopus?",
+  "a": "3",
+  "w": [
+   "1",
+   "2",
+   "4"
+  ],
+  "level": 2
+ },
+ {
+  "q": "Was misst man in Hertz?",
+  "a": "Frequenz",
+  "w": [
+   "Spannung",
+   "Leistung",
+   "Widerstand"
+  ],
+  "level": 2
+ },
+ {
+  "q": "Welcher Ozean ist der größte?",
+  "a": "Pazifik",
+  "w": [
+   "Atlantik",
+   "Indischer Ozean",
+   "Arktischer Ozean"
+  ],
+  "level": 2
+ },
+ {
+  "q": "Wer schrieb „Faust“?",
+  "a": "Johann Wolfgang von Goethe",
+  "w": [
+   "Friedrich Schiller",
+   "Heinrich Heine",
+   "Thomas Mann"
+  ],
+  "level": 2
+ },
+ {
+  "q": "Wie viele Knochen hat ein erwachsener Mensch ungefähr?",
+  "a": "206",
+  "w": [
+   "106",
+   "306",
+   "186"
+  ],
+  "level": 2
+ },
+ {
+  "q": "Welches Gas nehmen Pflanzen für die Photosynthese auf?",
+  "a": "Kohlendioxid",
+  "w": [
+   "Sauerstoff",
+   "Stickstoff",
+   "Helium"
+  ],
+  "level": 2
+ },
+ {
+  "q": "Wie viele Saiten hat eine normale Gitarre?",
+  "a": "6",
+  "w": [
+   "4",
+   "5",
+   "8"
+  ],
+  "level": 2
+ },
+ {
+  "q": "Aus welchem Land kommt die Automarke Volvo?",
+  "a": "Schweden",
+  "w": [
+   "Norwegen",
+   "Finnland",
+   "Dänemark"
+  ],
+  "level": 2
+ },
+ {
+  "q": "Wie heißt das kleinste Land der Welt?",
+  "a": "Vatikanstadt",
+  "w": [
+   "Monaco",
+   "San Marino",
+   "Liechtenstein"
+  ],
+  "level": 3
+ },
+ {
+  "q": "In welchem Jahr landeten zum ersten Mal Menschen auf dem Mond?",
+  "a": "1969",
+  "w": [
+   "1965",
+   "1972",
+   "1959"
+  ],
+  "level": 3
+ },
+ {
+  "q": "Wie heißt die Hauptstadt von Kanada?",
+  "a": "Ottawa",
+  "w": [
+   "Toronto",
+   "Vancouver",
+   "Montreal"
+  ],
+  "level": 3
+ },
+ {
+  "q": "Welches Element hat die Ordnungszahl 1?",
+  "a": "Wasserstoff",
+  "w": [
+   "Helium",
+   "Sauerstoff",
+   "Lithium"
+  ],
+  "level": 3
+ },
+ {
+  "q": "Wie lang ist ein Marathon?",
+  "a": "42,195 km",
+  "w": [
+   "40,000 km",
+   "43,195 km",
+   "39,195 km"
+  ],
+  "level": 3
+ },
+ {
+  "q": "Wer entwickelte die Relativitätstheorie?",
+  "a": "Albert Einstein",
+  "w": [
+   "Isaac Newton",
+   "Max Planck",
+   "Niels Bohr"
+  ],
+  "level": 3
+ },
+ {
+  "q": "Welcher Komponist wurde in Bonn geboren?",
+  "a": "Ludwig van Beethoven",
+  "w": [
+   "Wolfgang Amadeus Mozart",
+   "Johann Sebastian Bach",
+   "Richard Wagner"
+  ],
+  "level": 3
+ },
+ {
+  "q": "Wie heißt der höchste Berg Deutschlands?",
+  "a": "Zugspitze",
+  "w": [
+   "Watzmann",
+   "Feldberg",
+   "Brocken"
+  ],
+  "level": 3
+ },
+ {
+  "q": "Wie viele Zähne hat ein Erwachsener mit Weisheitszähnen?",
+  "a": "32",
+  "w": [
+   "28",
+   "30",
+   "36"
+  ],
+  "level": 3
+ },
+ {
+  "q": "Welches Edelgas gab den bekannten Leuchtreklamen ihren Namen?",
+  "a": "Neon",
+  "w": [
+   "Argon",
+   "Xenon",
+   "Radon"
+  ],
+  "level": 3
+ },
+ {
+  "q": "In welchem Jahr begann der Erste Weltkrieg?",
+  "a": "1914",
+  "w": [
+   "1918",
+   "1912",
+   "1916"
+  ],
+  "level": 3
+ },
+ {
+  "q": "Was ist die Einheit der elektrischen Ladung?",
+  "a": "Coulomb",
+  "w": [
+   "Ampere",
+   "Volt",
+   "Ohm"
+  ],
+  "level": 3
+ },
+ {
+  "q": "Wie heißt die Hauptstadt der Türkei?",
+  "a": "Ankara",
+  "w": [
+   "Istanbul",
+   "Izmir",
+   "Antalya"
+  ],
+  "level": 3
+ },
+ {
+  "q": "Wie viele Planeten hat unser Sonnensystem?",
+  "a": "8",
+  "w": [
+   "9",
+   "7",
+   "10"
+  ],
+  "level": 3
+ },
+ {
+  "q": "Wie heißt der längste Fluss Europas?",
+  "a": "Wolga",
+  "w": [
+   "Donau",
+   "Rhein",
+   "Dnepr"
+  ],
+  "level": 3
+ }
+]

@@ -1,0 +1,412 @@
+[
+ {
+  "word": "Schmetterling",
+  "syl": [
+   "Schmet",
+   "ter",
+   "ling"
+  ],
+  "hint": "Insekt"
+ },
+ {
+  "word": "Banane",
+  "syl": [
+   "Ba",
+   "na",
+   "ne"
+  ],
+  "hint": "Obst"
+ },
+ {
+  "word": "Schokolade",
+  "syl": [
+   "Scho",
+   "ko",
+   "la",
+   "de"
+  ],
+  "hint": "Süßigkeit"
+ },
+ {
+  "word": "Telefon",
+  "syl": [
+   "Te",
+   "le",
+   "fon"
+  ],
+  "hint": "Gerät"
+ },
+ {
+  "word": "Kartoffel",
+  "syl": [
+   "Kar",
+   "tof",
+   "fel"
+  ],
+  "hint": "Gemüse"
+ },
+ {
+  "word": "Geburtstag",
+  "syl": [
+   "Ge",
+   "burts",
+   "tag"
+  ],
+  "hint": "Feier"
+ },
+ {
+  "word": "Rakete",
+  "syl": [
+   "Ra",
+   "ke",
+   "te"
+  ],
+  "hint": "Fliegt ins All"
+ },
+ {
+  "word": "Elefant",
+  "syl": [
+   "E",
+   "le",
+   "fant"
+  ],
+  "hint": "Tier"
+ },
+ {
+  "word": "Krokodil",
+  "syl": [
+   "Kro",
+   "ko",
+   "dil"
+  ],
+  "hint": "Tier"
+ },
+ {
+  "word": "Papagei",
+  "syl": [
+   "Pa",
+   "pa",
+   "gei"
+  ],
+  "hint": "Vogel"
+ },
+ {
+  "word": "Melone",
+  "syl": [
+   "Me",
+   "lo",
+   "ne"
+  ],
+  "hint": "Obst"
+ },
+ {
+  "word": "Gitarre",
+  "syl": [
+   "Gi",
+   "tar",
+   "re"
+  ],
+  "hint": "Instrument"
+ },
+ {
+  "word": "Computer",
+  "syl": [
+   "Com",
+   "pu",
+   "ter"
+  ],
+  "hint": "Gerät"
+ },
+ {
+  "word": "Fernseher",
+  "syl": [
+   "Fern",
+   "se",
+   "her"
+  ],
+  "hint": "Gerät"
+ },
+ {
+  "word": "Regenbogen",
+  "syl": [
+   "Re",
+   "gen",
+   "bo",
+   "gen"
+  ],
+  "hint": "Wetter"
+ },
+ {
+  "word": "Trampolin",
+  "syl": [
+   "Tram",
+   "po",
+   "lin"
+  ],
+  "hint": "Springen"
+ },
+ {
+  "word": "Spaghetti",
+  "syl": [
+   "Spa",
+   "ghet",
+   "ti"
+  ],
+  "hint": "Essen"
+ },
+ {
+  "word": "Karussell",
+  "syl": [
+   "Ka",
+   "rus",
+   "sell"
+  ],
+  "hint": "Jahrmarkt"
+ },
+ {
+  "word": "Lokomotive",
+  "syl": [
+   "Lo",
+   "ko",
+   "mo",
+   "ti",
+   "ve"
+  ],
+  "hint": "Bahn"
+ },
+ {
+  "word": "Hubschrauber",
+  "syl": [
+   "Hub",
+   "schrau",
+   "ber"
+  ],
+  "hint": "Fluggerät"
+ },
+ {
+  "word": "Wasserfall",
+  "syl": [
+   "Was",
+   "ser",
+   "fall"
+  ],
+  "hint": "Natur"
+ },
+ {
+  "word": "Dinosaurier",
+  "syl": [
+   "Di",
+   "no",
+   "sau",
+   "ri",
+   "er"
+  ],
+  "hint": "Urzeit"
+ },
+ {
+  "word": "Hamburger",
+  "syl": [
+   "Ham",
+   "bur",
+   "ger"
+  ],
+  "hint": "Essen"
+ },
+ {
+  "word": "Apfelsaft",
+  "syl": [
+   "Ap",
+   "fel",
+   "saft"
+  ],
+  "hint": "Getränk"
+ },
+ {
+  "word": "Schneeballschlacht",
+  "syl": [
+   "Schnee",
+   "ball",
+   "schlacht"
+  ],
+  "hint": "Winter"
+ },
+ {
+  "word": "Achterbahn",
+  "syl": [
+   "Ach",
+   "ter",
+   "bahn"
+  ],
+  "hint": "Freizeitpark"
+ },
+ {
+  "word": "Zahnbürste",
+  "syl": [
+   "Zahn",
+   "bürs",
+   "te"
+  ],
+  "hint": "Badezimmer"
+ },
+ {
+  "word": "Taschenlampe",
+  "syl": [
+   "Ta",
+   "schen",
+   "lam",
+   "pe"
+  ],
+  "hint": "Licht"
+ },
+ {
+  "word": "Badewanne",
+  "syl": [
+   "Ba",
+   "de",
+   "wan",
+   "ne"
+  ],
+  "hint": "Badezimmer"
+ },
+ {
+  "word": "Pinguin",
+  "syl": [
+   "Pin",
+   "gu",
+   "in"
+  ],
+  "hint": "Vogel"
+ },
+ {
+  "word": "Känguru",
+  "syl": [
+   "Kän",
+   "gu",
+   "ru"
+  ],
+  "hint": "Tier"
+ },
+ {
+  "word": "Piratenschiff",
+  "syl": [
+   "Pi",
+   "ra",
+   "ten",
+   "schiff"
+  ],
+  "hint": "Meer"
+ },
+ {
+  "word": "Feuerwehr",
+  "syl": [
+   "Feu",
+   "er",
+   "wehr"
+  ],
+  "hint": "Einsatz"
+ },
+ {
+  "word": "Marmelade",
+  "syl": [
+   "Mar",
+   "me",
+   "la",
+   "de"
+  ],
+  "hint": "Frühstück"
+ },
+ {
+  "word": "Kugelschreiber",
+  "syl": [
+   "Ku",
+   "gel",
+   "schrei",
+   "ber"
+  ],
+  "hint": "Schreiben"
+ },
+ {
+  "word": "Schulranzen",
+  "syl": [
+   "Schul",
+   "ran",
+   "zen"
+  ],
+  "hint": "Schule"
+ },
+ {
+  "word": "Abitur",
+  "syl": [
+   "A",
+   "bi",
+   "tur"
+  ],
+  "hint": "Schule"
+ },
+ {
+  "word": "Weihnachtsbaum",
+  "syl": [
+   "Weih",
+   "nachts",
+   "baum"
+  ],
+  "hint": "Fest"
+ },
+ {
+  "word": "Osterhase",
+  "syl": [
+   "Os",
+   "ter",
+   "ha",
+   "se"
+  ],
+  "hint": "Fest"
+ },
+ {
+  "word": "Bürgermeister",
+  "syl": [
+   "Bür",
+   "ger",
+   "meis",
+   "ter"
+  ],
+  "hint": "Rathaus"
+ },
+ {
+  "word": "Geheimnis",
+  "syl": [
+   "Ge",
+   "heim",
+   "nis"
+  ],
+  "hint": "Rätsel"
+ },
+ {
+  "word": "Flamingo",
+  "syl": [
+   "Fla",
+   "min",
+   "go"
+  ],
+  "hint": "Vogel"
+ },
+ {
+  "word": "Kindergarten",
+  "syl": [
+   "Kin",
+   "der",
+   "gar",
+   "ten"
+  ],
+  "hint": "Ort"
+ },
+ {
+  "word": "Staubsauger",
+  "syl": [
+   "Staub",
+   "sau",
+   "ger"
+  ],
+  "hint": "Haushalt"
+ }
+]

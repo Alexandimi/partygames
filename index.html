@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <title>PARTY-HUB – Partyspiele</title>
+  <link rel="icon" type="image/png" href="icons/favicon-64.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Partyspiele mit Freunden: Party-Brett in 3D, Quiz, Montagsmaler, Spion & über 25 Minispiele – lokal oder online.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="bg-fx" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+  <div id="app"><p class="pad center">⏳ Lade …</p></div>
+  <noscript>Bitte JavaScript aktivieren.</noscript>
+  <script>
+    // ===================================================================
+    //  START MIT SELBST-CHECK
+    //  Startet das Spiel. Klappt das nicht (z. B. weil beim Hochladen auf
+    //  GitHub eine Datei gefehlt hat), zeigt die Seite genau an, WELCHE
+    //  Dateien fehlen oder veraltet sind – statt für immer "Lade …".
+    // ===================================================================
+    (function () {
+      var VERSION = '12';
+      function esc(t) { return String(t).replace(/[<>&]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]; }); }
+      function show(html) { var a = document.getElementById('app'); if (a) a.innerHTML = '<div class="boot-err">' + html + '</div>'; }
+      async function sha1(buf) { var h = await crypto.subtle.digest('SHA-1', buf); return Array.from(new Uint8Array(h)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }
+      async function diagnose(err) {
+        show('<h2>⚠️ Die Seite konnte nicht starten</h2><p>Ich prüfe gerade die Dateien …</p>');
+        var missing = [], old = [], info = '';
+        try {
+          var man = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+          if (!man.ok) { info = '<p><b>version.json</b> fehlt – wahrscheinlich wurde nicht alles hochgeladen.</p>'; }
+          else {
+            man = await man.json();
+            await Promise.all(Object.keys(man.files).map(async function (f) {
+              try {
+                var r = await fetch(f + '?t=' + Date.now(), { cache: 'no-store' });
+                if (!r.ok) { missing.push(f); return; }
+                if (crypto.subtle && (await sha1(await r.arrayBuffer())) !== man.files[f]) old.push(f);
+              } catch (e) { missing.push(f); }
+            }));
+          }
+        } catch (e) { info = '<p>Prüfung nicht möglich: ' + esc(e.message) + '</p>'; }
+        missing.sort(); old.sort();
+        var list = function (a) { return '<ul>' + a.map(function (f) { return '<li><code>' + esc(f) + '</code></li>'; }).join('') + '</ul>'; };
+        show('<h2>⚠️ Die Seite konnte nicht starten</h2>' +
+          (missing.length ? '<p><b>Diese Dateien fehlen auf GitHub:</b></p>' + list(missing) : '') +
+          (old.length ? '<p><b>Diese Dateien sind auf GitHub noch alt</b> (bitte neu hochladen):</p>' + list(old) : '') +
+          (!missing.length && !old.length ? info + '<p>Alle Dateien sind da und aktuell. Bitte <b>Strg + F5</b> drücken (Handy: Seite neu laden).</p>' : '<p>➡️ Lade genau diese Dateien (mit ihren Ordnern) noch einmal auf GitHub hoch, warte 1 Minute und drücke <b>Strg + F5</b>.</p>') +
+          '<p class="muted small">Technische Meldung: ' + esc(err && err.message || err) + '</p>' +
+          '<button class="btn btn-primary" onclick="location.reload()">🔄 Nochmal versuchen</button>');
+      }
+      import('./js/app.js?v=' + VERSION).catch(diagnose);
+    })();
+  </script>
+</body>
+</html>

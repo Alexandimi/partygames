@@ -1,0 +1,227 @@
+[
+ {
+  "q": "Wie hoch ist der Eiffelturm (mit Antenne)?",
+  "a": 330,
+  "u": "m"
+ },
+ {
+  "q": "Wie viele Knochen hat ein erwachsener Mensch?",
+  "a": 206,
+  "u": "Knochen"
+ },
+ {
+  "q": "Wie viele Tasten hat ein normales Klavier?",
+  "a": 88,
+  "u": "Tasten"
+ },
+ {
+  "q": "Wie hoch ist die Zugspitze?",
+  "a": 2962,
+  "u": "m"
+ },
+ {
+  "q": "Wie hoch ist der Mount Everest?",
+  "a": 8849,
+  "u": "m"
+ },
+ {
+  "q": "In welchem Jahr fiel die Berliner Mauer?",
+  "a": 1989,
+  "u": ""
+ },
+ {
+  "q": "In welchem Jahr betraten Menschen zum ersten Mal den Mond?",
+  "a": 1969,
+  "u": ""
+ },
+ {
+  "q": "Wie viele Sekunden hat ein Tag?",
+  "a": 86400,
+  "u": "Sekunden"
+ },
+ {
+  "q": "Wie groß ist der Durchmesser der Erde (ungefähr)?",
+  "a": 12742,
+  "u": "km"
+ },
+ {
+  "q": "Wie weit ist der Mond im Durchschnitt von der Erde entfernt?",
+  "a": 384400,
+  "u": "km"
+ },
+ {
+  "q": "Wie viele Felder hat ein Schachbrett?",
+  "a": 64,
+  "u": "Felder"
+ },
+ {
+  "q": "Wie lang ist ein Marathon in Metern?",
+  "a": 42195,
+  "u": "m"
+ },
+ {
+  "q": "In welchem Jahr wurde das erste iPhone vorgestellt?",
+  "a": 2007,
+  "u": ""
+ },
+ {
+  "q": "Wie viele Zähne hat ein Erwachsener mit Weisheitszähnen?",
+  "a": 32,
+  "u": "Zähne"
+ },
+ {
+  "q": "Wie alt wurde Johann Wolfgang von Goethe?",
+  "a": 82,
+  "u": "Jahre"
+ },
+ {
+  "q": "In welchem Jahr erreichte Kolumbus Amerika?",
+  "a": 1492,
+  "u": ""
+ },
+ {
+  "q": "Wie lang ist der Äquator (ungefähr)?",
+  "a": 40075,
+  "u": "km"
+ },
+ {
+  "q": "Wie viele Sterne hat die Flagge der Europäischen Union?",
+  "a": 12,
+  "u": "Sterne"
+ },
+ {
+  "q": "In welchem Jahr wurde die Bundesrepublik Deutschland gegründet?",
+  "a": 1949,
+  "u": ""
+ },
+ {
+  "q": "Wie breit ist ein Fußballtor (innen)?",
+  "a": 732,
+  "u": "cm"
+ },
+ {
+  "q": "Wie hoch hängt ein Basketballkorb?",
+  "a": 305,
+  "u": "cm"
+ },
+ {
+  "q": "In welchem Jahr sank die Titanic?",
+  "a": 1912,
+  "u": ""
+ },
+ {
+  "q": "Wie schnell ist das Licht (ungefähr, pro Sekunde)?",
+  "a": 299792,
+  "u": "km/s"
+ },
+ {
+  "q": "In welchem Jahr wurde Google gegründet?",
+  "a": 1998,
+  "u": ""
+ },
+ {
+  "q": "In welchem Jahr erschien der erste Harry-Potter-Band im Original?",
+  "a": 1997,
+  "u": ""
+ },
+ {
+  "q": "Wie hoch ist der Kölner Dom?",
+  "a": 157,
+  "u": "m"
+ },
+ {
+  "q": "Wie lang ist der Nil (ungefähr)?",
+  "a": 6650,
+  "u": "km"
+ },
+ {
+  "q": "Wie viele Minuten braucht Sonnenlicht ungefähr bis zur Erde?",
+  "a": 8,
+  "u": "Minuten"
+ },
+ {
+  "q": "Wie viele Tore fielen insgesamt im WM-Halbfinale 2014 Brasilien gegen Deutschland?",
+  "a": 8,
+  "u": "Tore"
+ },
+ {
+  "q": "Wie schnell ist der Schall in Luft bei 20 °C?",
+  "a": 343,
+  "u": "m/s"
+ },
+ {
+  "q": "Bei wie viel Grad Fahrenheit kocht Wasser (auf Meereshöhe)?",
+  "a": 212,
+  "u": "°F"
+ },
+ {
+  "q": "Wie viele Länder grenzen direkt an Deutschland?",
+  "a": 9,
+  "u": "Länder"
+ },
+ {
+  "q": "Wie tief ist der Marianengraben an der tiefsten Stelle (ungefähr)?",
+  "a": 10994,
+  "u": "m"
+ },
+ {
+  "q": "Wie viele Kalorien (kcal) hat ein Gramm Fett ungefähr?",
+  "a": 9,
+  "u": "kcal"
+ },
+ {
+  "q": "Wie viele Monde hat der Mars?",
+  "a": 2,
+  "u": "Monde"
+ },
+ {
+  "q": "In welchem Jahr wurde Albert Einstein geboren?",
+  "a": 1879,
+  "u": ""
+ },
+ {
+  "q": "Wie viele Spielkarten hat ein Skatblatt?",
+  "a": 32,
+  "u": "Karten"
+ },
+ {
+  "q": "Wie viele Herzen hat ein Oktopus?",
+  "a": 3,
+  "u": "Herzen"
+ },
+ {
+  "q": "In welchem Jahr fand die erste Fußball-Weltmeisterschaft statt?",
+  "a": 1930,
+  "u": ""
+ },
+ {
+  "q": "Wie viele Tage dauert ein Jahr auf dem Merkur (in Erdtagen)?",
+  "a": 88,
+  "u": "Tage"
+ },
+ {
+  "q": "Wie groß ist der Vatikanstaat (ungefähr, in Hektar)?",
+  "a": 44,
+  "u": "Hektar"
+ },
+ {
+  "q": "In welchem Jahr wurde Wolfgang Amadeus Mozart geboren?",
+  "a": 1756,
+  "u": ""
+ },
+ {
+  "q": "Wie viele Spieler stehen bei einem Rugby-Union-Team gleichzeitig auf dem Feld?",
+  "a": 15,
+  "u": "Spieler"
+ },
+ {
+  "q": "Wie viele Meter ist ein olympisches Schwimmbecken lang?",
+  "a": 50,
+  "u": "m"
+ },
+ {
+  "q": "In welchem Jahr startete die erste Folge der „Sendung mit der Maus“?",
+  "a": 1971,
+  "u": ""
+ }
+]
