@@ -24,6 +24,7 @@ function chute(g, x, y, color, sway) {
 
 export default {
   id: 'fallschirm', name: 'Fallschirm-Landung', icon: '🪂', min: 2, max: 8,
+  predict: true,   // online: eigene Figur bewegt sich sofort (Vorhersage)
   short: 'Gegen den Wind steuern und genau auf dem Floß landen!',
   help: 'LINKS/RECHTS = steuern, RUNTER = schneller fallen (der Wind schiebt dann weniger). Wer näher an der Mitte des Floßes landet, bekommt mehr Punkte (max. 100). Daneben = Platsch, 0 Punkte. 3 Sprünge.',
 

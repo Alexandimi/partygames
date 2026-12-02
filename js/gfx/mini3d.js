@@ -67,6 +67,14 @@ export class Scene3D {
     return sx > -m && sx < this.w + m && sy > -m && sy < this.h + m;
   }
 
+  // Wie viele Ecken braucht ein runder Körper? Etwa eine Ecke pro 1,6 Bildpunkte Radius,
+  // aber nie weniger als "min" und nie mehr als gewünscht.
+  lod(x, y, z, r, n, min) {
+    const zz = (x - this.cam[0]) * this.fw[0] + (y - this.cam[1]) * this.fw[1] + (z - this.cam[2]) * this.fw[2];
+    if (zz <= 0.5) return n;
+    return Math.max(min, Math.min(n, Math.round((r * this.F) / zz / 1.6)));
+  }
+
   begin() { this.items = []; this.under = []; }
 
   // Fläche. pts = [[x,y,z],…]. opt: { n (Normale), center (Körpermitte), both (beidseitig), alpha, stroke, flat (kein Licht), under (zuerst zeichnen), glow }
@@ -110,15 +118,17 @@ export class Scene3D {
 
   // Quader: Mittelpunkt unten (x, y, z), Breite w, Höhe h, Tiefe d. opt.rot = Drehung um die Hochachse
   box(x, y, z, w, h, d, color, opt = {}) {
+    if (!this.inView(x, y + h / 2, z, 0.5 * Math.sqrt(w * w + h * h + d * d))) return;   // außerhalb des Bildes: gar nicht erst rechnen
     const r = opt.rot || 0; const c = Math.cos(r); const sn = Math.sin(r);
     const P = (dx, dy, dz) => [x + dx * c - dz * sn, y + dy, z + dx * sn + dz * c];
     const N = (nx, nz) => [nx * c - nz * sn, 0, nx * sn + nz * c];
     const a = w / 2; const b = d / 2; const top = opt.top || color;
     this.poly([P(-a, h, -b), P(a, h, -b), P(a, h, b), P(-a, h, b)], top, { ...opt, n: [0, 1, 0] });
-    this.poly([P(-a, 0, b), P(a, 0, b), P(a, h, b), P(-a, h, b)], opt.front || color, { ...opt, n: N(0, 1) });
-    this.poly([P(-a, 0, -b), P(-a, h, -b), P(a, h, -b), P(a, 0, -b)], color, { ...opt, n: N(0, -1) });
-    this.poly([P(a, 0, -b), P(a, h, -b), P(a, h, b), P(a, 0, b)], color, { ...opt, n: N(1, 0) });
-    this.poly([P(-a, 0, -b), P(-a, 0, b), P(-a, h, b), P(-a, h, -b)], color, { ...opt, n: N(-1, 0) });
+    const sk = opt.skip || '';                       // verdeckte Seiten weglassen: 'f' vorne, 'b' hinten, 'r' rechts, 'l' links
+    if (!sk.includes('f')) this.poly([P(-a, 0, b), P(a, 0, b), P(a, h, b), P(-a, h, b)], opt.front || color, { ...opt, n: N(0, 1) });
+    if (!sk.includes('b')) this.poly([P(-a, 0, -b), P(-a, h, -b), P(a, h, -b), P(a, 0, -b)], color, { ...opt, n: N(0, -1) });
+    if (!sk.includes('r')) this.poly([P(a, 0, -b), P(a, h, -b), P(a, h, b), P(a, 0, b)], color, { ...opt, n: N(1, 0) });
+    if (!sk.includes('l')) this.poly([P(-a, 0, -b), P(-a, 0, b), P(-a, h, b), P(-a, h, -b)], color, { ...opt, n: N(-1, 0) });
   }
   // Kugel (als schattierter Kreis, schaut immer zur Kamera) + Schatten
   ball(x, y, z, r, color, opt = {}) {
@@ -134,6 +144,8 @@ export class Scene3D {
   // Prisma/Zylinder: Mitte unten (x,y,z), Radius r, Höhe h, Ecken n, rot = Drehung um y
   prism(x, y, z, r, h, n, color, opt = {}) {
     const top = []; const bot = []; const rot = opt.rot || 0; const r2 = opt.rTop ?? r;
+    if (!this.inView(x, y + h / 2, z, Math.sqrt(Math.max(r, r2) ** 2 + h * h / 4))) return;
+    n = this.lod(x, y + h / 2, z, Math.max(r, r2), n, 6);   // kleine/ferne Körper mit weniger Ecken (sieht man nicht, spart viel)
     for (let i = 0; i < n; i++) {
       const a = rot + (i / n) * Math.PI * 2;
       bot.push([x + Math.cos(a) * r, y, z + Math.sin(a) * r]);
@@ -155,7 +167,7 @@ export class Scene3D {
   }
   // flache Scheibe am Boden (Schatten, Ringe)
   disc(x, y, z, r, color, opt = {}) {
-    const pts = []; const n = opt.n || 18;
+    const pts = []; const n = this.lod(x, y, z, Math.max(r, opt.rz || r), opt.n || 18, 8);
     for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; pts.push([x + Math.cos(a) * r, y, z + Math.sin(a) * (opt.rz || r)]); }
     this.poly(pts, color, { n: [0, 1, 0], flat: true, both: true, ...opt });
   }

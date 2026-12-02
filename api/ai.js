@@ -13,6 +13,22 @@
 //   GET  → Status (ist ein Schlüssel eingerichtet?)
 // =====================================================================
 
+// Schlüssel aus Vercel lesen – robust gegen Leerzeichen, Zeilenumbrüche, Anführungszeichen
+// und vertauschte Felder (Gemini-Schlüssel beginnen mit "AIza", Groq-Schlüssel mit "gsk_").
+function keys() {
+  const tidy = (v) => String(v || '').trim().replace(/^["'`]+|["'`]+$/g, '').replace(/\s+/g, '');
+  const a = tidy(process.env.GEMINI_API_KEY); const b = tidy(process.env.GROQ_API_KEY);
+  let gemini = ''; let groq = ''; const notes = [];
+  for (const [k, field] of [[a, 'GEMINI_API_KEY'], [b, 'GROQ_API_KEY']]) {
+    if (!k) continue;
+    if (/^gsk_/.test(k)) { groq = groq || k; if (field !== 'GROQ_API_KEY') notes.push('Im Feld GEMINI_API_KEY steht ein Groq-Schlüssel (gsk_…) – wird trotzdem richtig benutzt.'); }
+    else if (/^AIza/.test(k)) { gemini = gemini || k; if (field !== 'GEMINI_API_KEY') notes.push('Im Feld GROQ_API_KEY steht ein Gemini-Schlüssel (AIza…) – wird trotzdem richtig benutzt.'); }
+    else if (field === 'GEMINI_API_KEY') { gemini = gemini || k; notes.push('Der GEMINI_API_KEY beginnt nicht mit "AIza" – wahrscheinlich falsch kopiert.'); }
+    else { groq = groq || k; notes.push('Der GROQ_API_KEY beginnt nicht mit "gsk_" – wahrscheinlich falsch kopiert.'); }
+  }
+  return { gemini, groq, notes };
+}
+
 let geminiModels = null; // gemerkte Modell-Liste (bleibt erhalten, solange die Funktion "warm" ist)
 let groqModels = null;
 const hits = new Map();   // einfache Bremse gegen Missbrauch: Anfragen pro IP und Minute
@@ -21,15 +37,14 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
   if (req.method === 'GET') {
-    const status = { ready: !!(process.env.GEMINI_API_KEY || process.env.GROQ_API_KEY), gemini: !!process.env.GEMINI_API_KEY, groq: !!process.env.GROQ_API_KEY };
-    // Diagnose: /api/ai?test=1 → macht eine echte Mini-Anfrage und zeigt das Ergebnis
-    if (/[?&]test=1/.test(req.url || '') && status.ready) {
-      const t0 = Date.now();
-      try {
-        const r = await makeQuestions({ kind: 'mc', count: 2, topic: 'Autos', difficulty: 'schwer' });
-        status.test = { ok: true, provider: r.provider, sekunden: (Date.now() - t0) / 1000, beispiel: r.items[0] };
-      } catch (e) { status.test = { ok: false, fehler: String(e.message || e), sekunden: (Date.now() - t0) / 1000 }; }
-      status.modelle = { gemini: geminiModels, groq: groqModels };
+    const K = keys();
+    const status = { ready: !!(K.gemini || K.groq), gemini: !!K.gemini, groq: !!K.groq };
+    // Diagnose: /api/ai?test=1 → prüft JEDEN Schlüssel einzeln mit einer echten Mini-Anfrage
+    if (/[?&]test=1/.test(req.url || '')) {
+      const report = await diagnose(K);
+      if (/[?&]json=1/.test(req.url || '') || !/text\/html/.test(req.headers.accept || '')) return res.status(200).json({ ...status, ...report });
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.status(200).send(diagnosePage(status, report));
     }
     return res.status(200).json(status);
   }
@@ -49,7 +64,7 @@ module.exports = async function handler(req, res) {
   if (hits.size > 5000) hits.clear();
   if (hits.get(key) > 40) return res.status(429).json({ error: 'Zu viele Anfragen – kurz warten' });
 
-  if (!process.env.GEMINI_API_KEY && !process.env.GROQ_API_KEY) {
+  if (!keys().gemini && !keys().groq) {
     return res.status(503).json({ error: 'Kein KI-Schlüssel eingerichtet (GEMINI_API_KEY in Vercel fehlt)' });
   }
 
@@ -263,7 +278,8 @@ const blocked = new Map(); // Modell → gesperrt bis (Zeit), wenn das Kontingen
 
 async function callAI(system, user, temperature) {
   const errors = [];
-  const gKey = process.env.GEMINI_API_KEY;
+  const K = keys();
+  const gKey = K.gemini;
   if (gKey) {
     for (const model of await geminiCandidates(gKey)) {
       if ((blocked.get(model) || 0) > Date.now()) continue;
@@ -274,7 +290,7 @@ async function callAI(system, user, temperature) {
       }
     }
   }
-  const qKey = process.env.GROQ_API_KEY;
+  const qKey = K.groq;
   if (qKey) {
     for (const model of await groqCandidates(qKey)) {
       if ((blocked.get(model) || 0) > Date.now()) continue;
@@ -384,4 +400,90 @@ async function groq(key, model, system, user, temperature) {
     body: JSON.stringify(body)
   }, 'Groq ' + model);
   return parseJSON(j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content);
+}
+
+
+// ---------------------------------------------------------------------
+//  DIAGNOSE  (/api/ai?test=1) – verständliche Prüfseite
+// ---------------------------------------------------------------------
+function explain(msg) {
+  const m = String(msg || '');
+  if (/API key not valid|API_KEY_INVALID|invalid api key|Invalid API Key|HTTP 401/i.test(m)) return 'Der Schlüssel ist ungültig: falsch kopiert, gelöscht oder von einem anderen Konto. → Neuen Schlüssel erstellen, in Vercel ersetzen, dann Redeploy.';
+  if (/HTTP 403|PERMISSION_DENIED|SERVICE_DISABLED/i.test(m)) return 'Zugriff verweigert: Der Schlüssel darf die Gemini-API nicht benutzen (z. B. API im Projekt nicht aktiviert oder Schlüssel eingeschränkt). → In Google AI Studio einen NEUEN Schlüssel „in neuem Projekt“ erstellen.';
+  if (/HTTP 429|RESOURCE_EXHAUSTED|rate limit|quota/i.test(m)) return 'Kontingent erschöpft: Die kostenlose Menge ist für heute bzw. diese Minute aufgebraucht. → Später erneut versuchen (Tageslimit setzt sich um ca. 9 Uhr deutscher Zeit zurück). Ein zweiter Anbieter (Groq) springt dann ein.';
+  if (/HTTP 404|not found|NOT_FOUND/i.test(m)) return 'Modell nicht gefunden: Google hat ein Modell umbenannt/abgeschaltet. Die Funktion sucht automatisch ein anderes – falls GEMINI_MODEL in Vercel eingetragen ist, diesen Eintrag löschen.';
+  if (/HTTP 5\d\d|UNAVAILABLE|overloaded/i.test(m)) return 'Der Anbieter ist gerade überlastet. → In ein paar Minuten nochmal versuchen.';
+  if (/timeout|aborted/i.test(m)) return 'Zeitüberschreitung: Die KI hat zu lange gebraucht.';
+  if (/kein JSON/i.test(m)) return 'Die KI hat unbrauchbar geantwortet (kommt selten vor) – nochmal versuchen.';
+  return '';
+}
+
+async function diagnose(K) {
+  const out = { hinweise: [...K.notes], anbieter: [] };
+  const sys = 'Antworte NUR mit JSON: {"ok":true,"frage":"eine kurze Quizfrage auf Deutsch"}';
+  if (K.gemini) {
+    const r = { name: 'Google Gemini', schluessel: K.gemini.slice(0, 6) + '…' + K.gemini.slice(-4), ok: false };
+    const t0 = Date.now();
+    try {
+      const j = await http('https://generativelanguage.googleapis.com/v1beta/models?pageSize=300', { headers: { 'x-goog-api-key': K.gemini } }, 'Gemini-Modelle', 12000);
+      r.schluesselGueltig = true; r.modelleVerfuegbar = (j.models || []).length;
+      geminiModels = null;
+      const cands = await geminiCandidates(K.gemini);
+      r.modelle = cands; r.versuche = [];
+      for (const model of cands) {
+        try { const json = await gemini(K.gemini, model, sys, 'Los.', 0.5); r.ok = true; r.modell = model; r.antwort = json.frage || JSON.stringify(json).slice(0, 120); break; } catch (e) { r.versuche.push({ modell: model, fehler: String(e.message).slice(0, 220), erklaerung: explain(e.message) }); }
+      }
+      if (!r.ok) r.erklaerung = (r.versuche[0] && r.versuche[0].erklaerung) || 'Kein Modell hat geantwortet.';
+    } catch (e) { r.schluesselGueltig = false; r.fehler = String(e.message).slice(0, 300); r.erklaerung = explain(e.message); }
+    r.sekunden = (Date.now() - t0) / 1000;
+    out.anbieter.push(r);
+  }
+  if (K.groq) {
+    const r = { name: 'Groq', schluessel: K.groq.slice(0, 6) + '…' + K.groq.slice(-4), ok: false };
+    const t0 = Date.now();
+    try {
+      groqModels = null;
+      const cands = await groqCandidates(K.groq);
+      r.modelle = cands; r.versuche = [];
+      for (const model of cands) {
+        try { const json = await groq(K.groq, model, sys, 'Los.', 0.5); r.ok = true; r.modell = model; r.antwort = json.frage || JSON.stringify(json).slice(0, 120); break; } catch (e) { r.versuche.push({ modell: model, fehler: String(e.message).slice(0, 220), erklaerung: explain(e.message) }); }
+      }
+      if (!r.ok) r.erklaerung = (r.versuche[0] && r.versuche[0].erklaerung) || 'Kein Modell hat geantwortet.';
+    } catch (e) { r.fehler = String(e.message).slice(0, 300); r.erklaerung = explain(e.message); }
+    r.sekunden = (Date.now() - t0) / 1000;
+    out.anbieter.push(r);
+  }
+  out.ok = out.anbieter.some((a) => a.ok);
+  return out;
+}
+
+function diagnosePage(status, rep) {
+  const e = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const box = (ok, title, body) => `<section class="${ok ? 'ok' : 'bad'}"><h2>${ok ? '✅' : '❌'} ${title}</h2>${body}</section>`;
+  let html = '';
+  if (!status.ready) {
+    html += box(false, 'Kein KI-Schlüssel gefunden', `<p>In <b>diesem</b> Vercel-Projekt ist weder <code>GEMINI_API_KEY</code> noch <code>GROQ_API_KEY</code> eingetragen
+      (oder es wurde danach nicht neu veröffentlicht).</p><ol><li>Vercel → dein Projekt → <b>Settings → Environment Variables</b></li>
+      <li>Name <code>GEMINI_API_KEY</code>, Wert = dein Schlüssel (beginnt mit <code>AIza</code>), alle drei Häkchen (Production, Preview, Development) → <b>Save</b></li>
+      <li><b>Deployments</b> → beim obersten Eintrag ⋯ → <b>Redeploy</b>. Ohne Redeploy sieht die Seite den neuen Schlüssel nicht!</li></ol>
+      <p>Hinweis: Ein <b>neues</b> Vercel-Projekt übernimmt keine Schlüssel aus dem alten – dort neu eintragen.</p>`);
+  }
+  for (const a of rep.anbieter) {
+    let body = `<p>Schlüssel: <code>${e(a.schluessel)}</code></p>`;
+    if (a.ok) body += `<p>Funktioniert mit Modell <code>${e(a.modell)}</code> (${a.sekunden.toFixed(1)} s).<br>Beispiel: „${e(a.antwort)}“</p>`;
+    else body += `<p><b>${e(a.erklaerung || 'Unbekannter Fehler')}</b></p>`;
+    if (a.versuche && a.versuche.length) body += `<details><summary>Technische Details (${a.versuche.length} Versuch(e))</summary><ul>${a.versuche.map((v) => `<li><code>${e(v.modell)}</code>: ${e(v.fehler)}</li>`).join('')}</ul></details>`;
+    if (a.fehler) body += `<details><summary>Technische Details</summary><code>${e(a.fehler)}</code></details>`;
+    html += box(a.ok, a.name, body);
+  }
+  if (status.ready && !status.groq) html += `<section class="info"><h2>💡 Tipp</h2><p>Zusätzlich einen kostenlosen <b>Groq</b>-Schlüssel als <code>GROQ_API_KEY</code> eintragen
+    (console.groq.com → API Keys). Dann springt Groq ein, wenn Gemini sein Tageslimit erreicht hat.</p></section>`;
+  if (rep.hinweise.length) html += `<section class="info"><h2>ℹ️ Hinweise</h2><ul>${rep.hinweise.map((h) => `<li>${e(h)}</li>`).join('')}</ul></section>`;
+  const head = rep.ok ? '✅ Die KI funktioniert.' : status.ready ? '❌ Die KI funktioniert gerade nicht – Grund siehe unten.' : '❌ Die KI ist nicht eingerichtet.';
+  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KI-Prüfung</title>
+<style>body{font-family:system-ui,sans-serif;background:#0b1020;color:#e5e7eb;max-width:760px;margin:0 auto;padding:20px;line-height:1.5}
+h1{font-size:1.5rem}section{border-radius:14px;padding:12px 16px;margin:12px 0;background:#172036;border:2px solid #334155}
+section.ok{border-color:#22c55e}section.bad{border-color:#ef4444}section.info{border-color:#3b82f6}code{background:#0f172a;padding:1px 5px;border-radius:5px;word-break:break-all}
+h2{font-size:1.1rem;margin:.2rem 0}a{color:#93c5fd}details{margin-top:6px;color:#94a3b8}</style></head><body>
+<h1>🤖 KI-Prüfung – ${head}</h1>${html}<p><a href="?test=1">🔄 Nochmal prüfen</a> · <a href="/">Zur Website</a></p></body></html>`;
 }

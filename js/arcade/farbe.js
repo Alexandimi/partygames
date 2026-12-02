@@ -6,6 +6,7 @@ const TIME = 35; const SPEED = 250;
 
 export default {
   id: 'farbe', name: 'Farbklecks', icon: '🎨', min: 2, max: 8,
+  predict: true,   // online: eigene Figur bewegt sich sofort (Vorhersage)
   short: 'Färbe das Spielfeld in deiner Farbe ein!',
   help: 'Mit den RICHTUNGSTASTEN laufen – überall, wo du langläufst, wird das Feld deine Farbe. 💣 Farbbomben färben eine große Fläche. Am Ende zählt, wem die meisten Felder gehören.',
 

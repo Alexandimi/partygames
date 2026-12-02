@@ -3,12 +3,12 @@
 //  Jeder spielt auf SEINEM Gerät (PC: WASD/Pfeiltasten, Handy: Touch).
 // =====================================================================
 import { ONLINE_ROOT, CONTROLS, PLACE_POINTS } from '../config.js';
-import { dbGet, dbSet, dbUpdate, dbListen, dbOnDisconnectUpdate, dbCancelDisconnect, onConnected } from './db.js';
+import { dbGet, dbSet, dbUpdate, dbRemove, dbListen, dbOnDisconnectUpdate, dbCancelDisconnect, onConnected } from './db.js';
 import { Room } from './room.js';
 import { musicOn, musicIcon } from '../music.js';
 import { TEAM_DEFS, S } from '../state.js';
 import { esc, show, chip, toast, AVATARS, COLORS, confetti, podium, spinWheel, floatEmote } from '../ui.js';
-import { formHtml, readForm } from '../forms.js';
+import { formHtml, formView, readForm } from '../forms.js';
 import { ONLINE_QUIZ, NEW_QUIZ } from './quiz/index.js';
 import { ARCADE, NEW_GAMES, cardColor, ARCADE_CATS, arcadeFilter } from '../arcade/index.js';
 import { BOARD_SETTINGS } from '../board/board.js';
@@ -99,6 +99,7 @@ async function createLobby() {
       settings: { teamMode: 'solo', teamCount: 2 },
       players: { [pid]: { name: view.name, avatar: view.avatar, color: COLORS[0], role: 'player', team: null, joined: Date.now(), online: true } }
     });
+    await Promise.all([dbRemove(`${ONLINE_ROOT}/${code}EM`), dbRemove(`${ONLINE_ROOT}/${code}LV`)]);   // Reste einer früheren Lobby mit gleichem Code
     remember(code, pid);
     connect(code, pid);
   } catch (e) {
@@ -153,6 +154,9 @@ function connect(code, pid) {
   installEmoteTray();
   screenKey = '';
   unlisten = dbListen(room.path, onRoom);
+  // Emoji-Reaktionen in einem eigenen kleinen Bereich (z. B. "ABCDEM"), damit sie nicht jedes Mal den ganzen Raum neu laden
+  const offEm = dbListen(room.path + 'EM', (em) => { if (room) handleEmotes(em); });
+  const off0 = unlisten; unlisten = () => { off0(); offEm(); };
   setupPresence();
   installHostHandlers();
   clearInterval(tickTimer);
@@ -167,7 +171,7 @@ function setupPresence() {
   if (!room || !connected) return;
   dbOnDisconnectUpdate(`${room.path}/players/${room.pid}`, { online: false });
   dbUpdate(`${room.path}/players/${room.pid}`, { online: true });
-  if (room.isHost) { dbOnDisconnectUpdate(`${room.path}/meta`, { hostOnline: false }); dbUpdate(`${room.path}/meta`, { hostOnline: true }); }
+  if (room?.isHost) { dbOnDisconnectUpdate(`${room.path}/meta`, { hostOnline: false }); dbUpdate(`${room.path}/meta`, { hostOnline: true }); }
 }
 
 function installHostHandlers() {
@@ -203,7 +207,6 @@ function onRoom(data) {
   if (room.isHost) hostDuties();
   syncArcadeView(room);
   render();
-  handleEmotes(data.emotes);
   handleWheel(data.meta?.wheel);
 }
 
@@ -223,7 +226,7 @@ function installEmoteTray() {
     if (b.classList.contains('emote-toggle')) { tray.classList.toggle('open'); return; }
     if (!room || Date.now() - emoteLast < 600) return;
     emoteLast = Date.now();
-    room.set('emotes/' + room.pid, { e: b.dataset.emote, at: Date.now() });
+    dbSet(room.path + 'EM/' + room.pid, { e: b.dataset.emote, at: Date.now() });
   });
   document.body.appendChild(tray);
   // Knopf "😀" in der Kopfzeile öffnet die Reaktionen (im Minispiel gibt es den runden Knopf unten rechts)
@@ -366,57 +369,51 @@ function renderLobby(main) {
   show(main.querySelector('#lb-scores'), `<h2>🏆 Gesamtwertung</h2>${scores.map((p, i) => `<div class="row between list-row"><span>${i + 1}. ${chip(p)}</span><b>${d.scores?.[p.id] || 0}</b></div>`).join('')}
     ${room.isHost && scores.length ? '<button class="btn btn-small mt" data-on="resetScores" data-confirm="Gesamtwertung auf 0 setzen?">Zurücksetzen</button>' : ''}`);
 
-  if (!room.isHost) {
-    const sel = d.meta?.sel;
-    show(main.querySelector('#lb-games'), `<h2>⏳ Warte auf den Gastgeber …</h2>
-      <p>${sel ? `Ausgewählt: <b>${esc(sel)}</b>` : 'Der Gastgeber wählt gerade ein Spiel.'}</p>
-      <p class="muted small">Steuerung in Action-Spielen: WASD oder Pfeiltasten + Leertaste/Enter. Am Handy erscheinen Touch-Knöpfe.</p>`);
-    // Gäste: kompakte Übersicht statt langer Namensliste
-    const quizM = ONLINE_QUIZ.filter((g) => g.cat !== 'party'); const partyM = ONLINE_QUIZ.filter((g) => g.cat === 'party');
-    const cat = (icon, title, games) => `<div class="lb-cat"><span class="lb-ci">${icon}</span><div><b>${title}</b><span class="lb-icons">${games.map((g) => `<span title="${esc(g.name)}">${g.icon}</span>`).join('')}</span></div></div>`;
-    show(main.querySelector('#lb-settings'), `<h2>🎮 Das wartet auf euch</h2>
-      <div class="lb-cats">
-        ${cat('🧠', `${quizM.length} Quiz-Spiele`, quizM)}
-        ${cat('🎉', `${partyM.length} Party-Spiele`, partyM)}
-        ${cat('🕹️', `${ARCADE.length} Arcade-Spiele`, ARCADE)}
-        ${cat('🎲', 'Party-Brett', [{ name: 'Party-Brett', icon: '⭐' }, { name: 'Münzen', icon: '🪙' }, { name: 'Würfel', icon: '🎲' }])}
-      </div>
-      <p class="muted small mt">⏳ Der Gastgeber wählt das Spiel. Schick ihm ruhig ein Emote 😉</p>`);
-    return;
+  // Spielauswahl: Der Gastgeber bedient sie, alle anderen sehen live dasselbe (nur ansehen)
+  const ro = !room.isHost;
+  const v = ro ? { ...DEFAULT_VIEW, ...(d.meta?.view || {}) } : view;
+  const playing = room.playing();
+  if (!ro) {
+    if (!view.picks) view.picks = playing.map((p) => p.id);
+    view.picks = view.picks.filter((id) => playing.some((p) => p.id === id));
+    playing.forEach((p) => { if (!view.picks.includes(p.id) && view.knownIds && !view.knownIds.includes(p.id)) view.picks.push(p.id); });
+    view.knownIds = playing.map((p) => p.id);
   }
-  // Gastgeber: Spielauswahl
-  const tabs = `<div class="seg">${[['quiz', '🧠 Quiz'], ['party', '🎉 Party'], ['arcade', '🕹️ Arcade'], ['board', '🎲 Brett']].map(([k, l]) => `<button class="${view.tab === k ? 'on' : ''}" data-on="tab" data-t="${k}">${l}</button>`).join('')}</div>`;
+  const picks = Array.isArray(v.picks) ? v.picks : playing.map((p) => p.id);
+  const tabs = `<div class="seg">${[['quiz', '🧠 Quiz'], ['party', '🎉 Party'], ['arcade', '🕹️ Arcade'], ['board', '🎲 Brett']].map(([k, l]) => `<button class="${v.tab === k ? 'on' : ''}" data-on="tab" data-t="${k}">${l}</button>`).join('')}</div>`;
   let list = '';
-  if (view.tab === 'quiz' || view.tab === 'party') {
-    const cat = view.tab; const mods = ONLINE_QUIZ.filter((g) => (g.cat || 'quiz') === cat);
-    if (!mods.some((g) => g.id === view.quiz)) view.quiz = mods[0].id;
-    list = `<div class="game-grid">${mods.map((g) => `<button class="game-card ${g.id === view.quiz ? 'sel' : ''}" style="--gc:${cardColor(g.id)}" data-on="selQuiz" data-id="${g.id}">${NEW_QUIZ.has(g.id) ? '<span class="badge-new">NEU</span>' : ''}<span class="game-icon">${g.icon}</span><b>${esc(g.name)}</b><small>${esc(g.short)}</small><small class="tag">ab ${g.minUnits || 1}</small></button>`).join('')}</div>`;
+  let quizId = v.quiz;
+  if (v.tab === 'quiz' || v.tab === 'party') {
+    const cat = v.tab; const mods = ONLINE_QUIZ.filter((g) => (g.cat || 'quiz') === cat);
+    if (!mods.some((g) => g.id === quizId)) { quizId = mods[0].id; if (!ro) view.quiz = quizId; }
+    list = `<div class="game-grid">${mods.map((g) => `<button class="game-card ${g.id === quizId ? 'sel' : ''}" style="--gc:${cardColor(g.id)}" data-on="selQuiz" data-id="${g.id}">${NEW_QUIZ.has(g.id) ? '<span class="badge-new">NEU</span>' : ''}<span class="game-icon">${g.icon}</span><b>${esc(g.name)}</b><small>${esc(g.short)}</small><small class="tag">ab ${g.minUnits || 1}</small></button>`).join('')}</div>`;
   }
-  if (view.tab === 'arcade') list = `<div class="chips">${ARCADE_CATS.map(([k, l]) => `<button class="chip-btn ${(view.acat || 'all') === k ? 'on' : ''}" data-on="acat" data-c="${k}">${l}</button>`).join('')}</div><div class="game-grid">${arcadeFilter(view.acat || 'all').map((g) => `<button class="game-card ${g.id === view.arcade ? 'sel' : ''}" style="--gc:${cardColor(g.id)}" data-on="selArcade" data-id="${g.id}">${NEW_GAMES.has(g.id) ? '<span class="badge-new">NEU</span>' : ''}${g.is3d ? '<span class="badge-3d">3D</span>' : ''}<span class="game-icon">${g.icon}</span><b>${esc(g.name)}</b><small>${esc(g.short)}</small><small class="tag">${g.min === g.max ? g.min : g.min + '–' + g.max} Spieler</small></button>`).join('')}</div>`;
-  if (view.tab === 'board') list = `<p>Würfeln, Münzen & Sterne sammeln, nach jeder Runde ein Action-Minispiel. Jeder würfelt auf seinem Gerät (Leertaste/Enter oder Knopf).</p>`;
-  show(main.querySelector('#lb-games'), `<div class="row between"><h2>🎮 Spiel wählen</h2><button class="btn btn-small btn-primary" data-on="wheel">🎡 Glücksrad</button></div>${tabs}${list}`);
+  if (v.tab === 'arcade') list = `<div class="chips">${ARCADE_CATS.map(([k, l]) => `<button class="chip-btn ${(v.acat || 'all') === k ? 'on' : ''}" data-on="acat" data-c="${k}">${l}</button>`).join('')}</div><div class="game-grid">${arcadeFilter(v.acat || 'all').map((g) => `<button class="game-card ${g.id === v.arcade ? 'sel' : ''}" style="--gc:${cardColor(g.id)}" data-on="selArcade" data-id="${g.id}">${NEW_GAMES.has(g.id) ? '<span class="badge-new">NEU</span>' : ''}${g.is3d ? '<span class="badge-3d">3D</span>' : ''}<span class="game-icon">${g.icon}</span><b>${esc(g.name)}</b><small>${esc(g.short)}</small><small class="tag">${g.min === g.max ? g.min : g.min + '–' + g.max} Spieler</small></button>`).join('')}</div>`;
+  if (v.tab === 'board') list = `<p>Würfeln, Münzen & Sterne sammeln, nach jeder Runde ein Action-Minispiel. Jeder würfelt auf seinem Gerät (Leertaste/Enter oder Knopf).</p>`;
+  const roNote = ro ? '<div class="banner ro-banner">⏳ Warte auf den Gastgeber – 👀 du siehst live, was er auswählt. Starten kann nur er.</div>' : '';
+  show(main.querySelector('#lb-games'), `${roNote}<div class="row between"><h2>🎮 ${ro ? 'Der Gastgeber wählt …' : 'Spiel wählen'}</h2>${ro ? '' : '<button class="btn btn-small btn-primary" data-on="wheel">🎡 Glücksrad</button>'}</div>
+    <fieldset class="lobby-pick ${ro ? 'ro' : ''}" ${ro ? 'disabled' : ''}>${tabs}${list}</fieldset>
+    ${ro ? '<p class="muted small mt">Steuerung in Action-Spielen: WASD oder Pfeiltasten + Leertaste/Enter. Am Handy erscheinen Touch-Knöpfe.</p>' : ''}`);
 
   // Einstellungen (nur neu zeichnen, wenn sich die Auswahl ändert → Eingaben bleiben erhalten)
-  const playing = room.playing();
-  if (!view.picks) view.picks = playing.map((p) => p.id);
-  view.picks = view.picks.filter((id) => playing.some((p) => p.id === id));
-  playing.forEach((p) => { if (!view.picks.includes(p.id) && view.knownIds && !view.knownIds.includes(p.id)) view.picks.push(p.id); });
-  view.knownIds = playing.map((p) => p.id);
   const picker = (max) => `<p class="field-label mt">Wer spielt mit? <span class="muted small">(${max ? 'max. ' + max : ''})</span></p>
-    <div class="row wrap gap">${playing.map((p) => `<button class="pick ${view.picks.includes(p.id) ? 'on' : ''}" style="--c:${esc(p.color)}" data-on="pick" data-id="${p.id}">${esc(p.avatar)} ${esc(p.name)}</button>`).join('')}</div>`;
+    <div class="row wrap gap">${playing.map((p) => `<button class="pick ${picks.includes(p.id) ? 'on' : ''}" style="--c:${esc(p.color)}" data-on="pick" data-id="${p.id}">${esc(p.avatar)} ${esc(p.name)}</button>`).join('')}</div>`;
+  const startBtn = (attr, label) => (ro ? `<button class="btn btn-ok w100 mt big-btn ro-start" disabled>⏳ Nur der Gastgeber kann starten</button>` : `<button class="btn btn-ok w100 mt big-btn" data-on="${attr}">${label}</button>`);
+  const form = (key, fields) => (ro ? formView(fields, v.set || {}) : formHtml(key, fields));
   let html = '';
-  if (view.tab === 'quiz' || view.tab === 'party') {
-    const mod = ONLINE_QUIZ.find((g) => g.id === view.quiz);
-    html = `<h2>${mod.icon} ${esc(mod.name)}</h2><p class="small muted" id="ai-status">${aiText()}</p>${formHtml('on_' + mod.id, mod.settings)}<button class="btn btn-ok w100 mt big-btn" data-on="startQuiz">▶ Spiel starten</button>`;
-  } else if (view.tab === 'arcade') {
-    const g = ARCADE.find((x) => x.id === view.arcade);
+  if (v.tab === 'quiz' || v.tab === 'party') {
+    const mod = ONLINE_QUIZ.find((g) => g.id === quizId);
+    html = `<h2>${mod.icon} ${esc(mod.name)}</h2><p class="muted small">${esc(mod.short || '')}</p>${ro ? '' : `<p class="small muted" id="ai-status">${aiText()}</p>`}${form('on_' + mod.id, mod.settings)}${startBtn('startQuiz', '▶ Spiel starten')}`;
+  } else if (v.tab === 'arcade') {
+    const g = ARCADE.find((x) => x.id === v.arcade) || ARCADE[0];
     html = `<h2>${g.icon} ${esc(g.name)}</h2><p class="muted">${esc(g.help)}</p>${picker(g.max)}
-      <button class="btn btn-ok w100 mt big-btn" data-on="startArcade">▶ ${esc(g.name)} starten</button>
-      <button class="btn btn-ghost w100 mt" data-on="startMarathon">🏃 Marathon: 5 Zufalls-Minispiele am Stück</button>`;
+      ${startBtn('startArcade', '▶ ' + esc(g.name) + ' starten')}
+      ${ro ? '' : '<button class="btn btn-ghost w100 mt" data-on="startMarathon">🏃 Marathon: 5 Zufalls-Minispiele am Stück</button>'}`;
   } else {
-    html = `<h2>🎲 Party-Brett</h2>${mapPicker((S.settings.on_board || {}).map || 'insel')}${formHtml('on_board', BOARD_SETTINGS)}${picker(4)}<button class="btn btn-ok w100 mt big-btn" data-on="startBoard">🎲 Party starten</button>`;
+    html = `<h2>🎲 Party-Brett</h2>${mapPicker(ro ? (v.set?.map || 'insel') : ((S.settings.on_board || {}).map || 'insel'))}${form('on_board', BOARD_SETTINGS)}${picker(4)}${startBtn('startBoard', '🎲 Party starten')}`;
   }
-  show(main.querySelector('#lb-settings'), html);
+  show(main.querySelector('#lb-settings'), ro ? `<fieldset class="ro" disabled>${html}</fieldset>` : html);
+  if (!ro) publishView();
 }
 
 // ---------- Quiz ----------
@@ -555,6 +552,23 @@ let aiInfo = null;
 aiStatus().then((st) => { aiInfo = st; if (room && screenKey === 'lobby') { const el = document.getElementById('ai-status'); if (el) el.innerHTML = aiText(); } });
 function aiText() { return aiStatusText(aiInfo); }
 
+const DEFAULT_VIEW = { tab: 'quiz', quiz: ONLINE_QUIZ[0].id, arcade: ARCADE[0].id, acat: 'all' };
+// Gastgeber: aktuelle Auswahl + Einstellungen für alle sichtbar machen (nur wenn sich etwas geändert hat)
+let viewSent = '';
+function publishView() {
+  if (!room?.isHost) return;
+  const key = view.tab === 'quiz' || view.tab === 'party' ? 'on_' + view.quiz : view.tab === 'board' ? 'on_board' : '';
+  const mod = view.tab === 'quiz' || view.tab === 'party' ? ONLINE_QUIZ.find((g) => g.id === view.quiz) : null;
+  const set = {};
+  const fields = mod ? mod.settings : view.tab === 'board' ? BOARD_SETTINGS : [];
+  const cur = key ? (S.settings[key] || {}) : {};
+  fields.forEach((f) => { const val = cur[f.key] ?? f.default; if (val === undefined) return; set[f.key] = f.type === 'textarea' ? (val ? 1 : 0) : val; });
+  const v = { tab: view.tab, quiz: view.quiz, arcade: view.arcade, acat: view.acat || 'all', picks: view.picks || [], set };
+  const json = JSON.stringify(v);
+  if (json === viewSent) return;
+  viewSent = json;
+  room.update({ 'meta/view': v });
+}
 function selInfo() {
   const name = view.tab === 'quiz' || view.tab === 'party' ? ONLINE_QUIZ.find((g) => g.id === view.quiz)?.name
     : view.tab === 'arcade' ? ARCADE.find((g) => g.id === view.arcade)?.name : 'Party-Brett';
@@ -581,6 +595,7 @@ document.addEventListener('click', (e) => {
   }
 });
 document.addEventListener('change', (e) => {
+  if (room?.isHost && e.target.closest?.('#settings-form')) setTimeout(publishView, 0);   // Mitspieler sehen geänderte Einstellungen
   const el = e.target.closest('[data-on-change]');
   if (el && room) actions[el.dataset.onChange]?.({ ...el.dataset }, el);
 });

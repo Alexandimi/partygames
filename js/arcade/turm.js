@@ -4,6 +4,7 @@ import { sceneFor, sky, floor, wx, wz, K } from './stage3d.js';
 import { pawn, mix } from '../gfx/mini3d.js';
 
 const TOP = 42; const BH = 22; const TIME = 60;
+const layers = new WeakMap();   // pro Zeichenfläche: fertig gemalte Türme
 
 export default {
   id: 'turm', name: 'Turmbau', icon: '🏗️', min: 2, max: 8, is3d: true,
@@ -39,26 +40,50 @@ export default {
       },
       draw(g) {
         const s = this.s; const n = players.length; const t = s.time || 0;
-        const sc = sceneFor(g);
-        sky(g, '#38bdf8', '#e0f2fe');
-        const lw = Math.min(9, 50 / n); const BHW = 0.9;
-        const maxH = Math.max(1, ...(s.me || []).map((m) => (m.st || []).length)) * BHW;
-        sc.camera([0, 6 + maxH, 15 + n * 1.6], [0, maxH * 0.8 + 1.2, 0], 50);
-        sc.begin();
-        floor(sc, -60, -30, 60, 60, '#65a30d', -0.01);
-        [[-30, -8], [30, -8], [-26, 8], [27, 9]].forEach(([x, z]) => sc.emoji([x, 4 + Math.sin(t + x) * 0.3, z - 10], '☁️', 5));
-        (s.me || []).forEach((m, i) => {
-          const p = players[i]; const cx = (i - (n - 1) / 2) * lw; const span = lw * 0.9;
-          const L = (l, w) => cx - span / 2 + (l + w / 2) * span;
-          (m.st || []).forEach(([l, w], k) => {
-            sc.box(L(l, w), k * BHW, 0, w * span, BHW - 0.04, 3, k === 0 ? '#57534e' : mix(p.color, '#000000', 0.15 + (k % 2) * 0.1), { top: k === 0 ? '#78716c' : mix(p.color, '#ffffff', 0.25) });
+        const lw = Math.min(9, 50 / n); const BHW = 0.9; const span = lw * 0.9;
+        const me = s.me || [];
+        const maxH = Math.max(1, ...me.map((m) => (m.st || []).length)) * BHW;
+        const cam = () => [[0, 6 + maxH, 15 + n * 1.6], [0, maxH * 0.8 + 1.2, 0], 50];
+        const cx = (i) => (i - (n - 1) / 2) * lw;
+        const L = (i, l, w) => cx(i) - span / 2 + (l + w / 2) * span;
+        // Die fertigen Türme ändern sich nur, wenn ein Block landet. Deshalb werden sie
+        // einmal in ein eigenes Bild gemalt und danach nur noch als Ganzes kopiert –
+        // statt jedes Bild Hunderte Flächen neu zu berechnen (das hat geruckelt).
+        const key = `${g.canvas.width}|${n}|` + me.map((m) => `${(m.st || []).length}${m.done ? 'x' : ''}`).join(',');
+        let lay = layers.get(g);
+        if (!lay || lay.key !== key) {
+          const c = lay?.c || document.createElement('canvas');
+          if (c.width !== g.canvas.width || c.height !== g.canvas.height) { c.width = g.canvas.width; c.height = g.canvas.height; }
+          const og = c.getContext('2d');
+          og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, c.width, c.height);
+          og.setTransform(c.width / W, 0, 0, c.height / H, 0, 0);
+          const sc = sceneFor(og);
+          sky(og, '#38bdf8', '#e0f2fe');
+          sc.camera(...cam());
+          sc.begin();
+          floor(sc, -60, -30, 60, 60, '#65a30d', -0.01);
+          [[-30, -8], [30, -8], [-26, 8], [27, 9]].forEach(([x, z]) => sc.emoji([x, 4, z - 10], '☁️', 5));
+          me.forEach((m, i) => {
+            const p = players[i];
+            (m.st || []).forEach(([l, w], k) => {
+              sc.box(L(i, l, w), k * BHW, 0, w * span, BHW - 0.04, 3, k === 0 ? '#57534e' : mix(p.color, '#000000', 0.15 + (k % 2) * 0.1), { top: k === 0 ? '#78716c' : mix(p.color, '#ffffff', 0.25) });
+            });
+            if (m.done) sc.emoji([cx(i), (m.st || []).length * BHW + 1.5, 0], '🏁', 1.6);
+            sc.emoji([cx(i), -0.2, 2.6], p.avatar, 1.6, { bias: -3 });
           });
-          const top = (m.st || [])[m.st.length - 1] || [0, 0.6];
-          if (!m.done) {
-            const y = (m.st || []).length * BHW + 0.8 + Math.sin(t * 4) * 0.08;
-            sc.box(cx - span / 2 + (m.x + top[1] / 2) * span, y, 0, top[1] * span, BHW - 0.04, 3, mix(p.color, '#000000', 0.1), { top: '#ffffff', alpha: 0.95 });
-          } else sc.emoji([cx, (m.st || []).length * BHW + 1.5, 0], '🏁', 1.6);
-          sc.emoji([cx, -0.2, 2.6], p.avatar, 1.6, { bias: -3 });
+          sc.end();
+          lay = { key, c }; layers.set(g, lay);
+        }
+        g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(lay.c, 0, 0); g.restore();
+        // nur die schwingenden Blöcke werden jedes Bild neu gezeichnet
+        const sc = sceneFor(g);
+        sc.camera(...cam());
+        sc.begin();
+        me.forEach((m, i) => {
+          if (m.done) return;
+          const p = players[i]; const top = (m.st || [])[m.st.length - 1] || [0, 0.6];
+          const y = (m.st || []).length * BHW + 0.8 + Math.sin(t * 4) * 0.08;
+          sc.box(cx(i) - span / 2 + (m.x + top[1] / 2) * span, y, 0, top[1] * span, BHW - 0.04, 3, mix(p.color, '#000000', 0.1), { top: '#ffffff', alpha: 0.95 });
         });
         sc.end();
         hud(g, players, (s.me || []).map((m) => (m.st || []).length - 1), { time: TIME - t });

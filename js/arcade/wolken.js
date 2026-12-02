@@ -14,6 +14,7 @@ function cloud(seed, k) {
 
 export default {
   id: 'wolken', name: 'Wolkenhüpfer', icon: '☁️', min: 2, max: 4, smoothKeys: ['h', 'cam'],
+  predict: true,   // online: eigene Figur bewegt sich sofort (Vorhersage)
   short: 'Hüpf von Wolke zu Wolke immer höher – nicht runterfallen!',
   help: 'Du springst automatisch, sobald du auf einer Wolke landest. LINKS/RECHTS = steuern (am Rand kommst du auf der anderen Seite wieder raus). 🌸 Sprungfeder = Mega-Sprung, graue Wolken zerbröseln. Wer runterfällt, startet etwas tiefer neu. Höchster Punkt nach 45 Sekunden gewinnt.',
 

@@ -7,6 +7,7 @@ const inWall = (x, y, r = 0) => WALLS.some(([wx, wy, ww, wh]) => x + r > wx && x
 
 export default {
   id: 'schneeball', name: 'Schneeballschlacht', icon: '☃️', min: 2, max: 8,
+  predict: true,   // online: eigene Figur bewegt sich sofort (Vorhersage)
   short: 'Triff die anderen mit Schneebällen – Deckung hilft!',
   help: 'RICHTUNGSTASTEN = laufen (du wirfst in Laufrichtung), AKTIONSTASTE = Schneeball werfen. Jeder Treffer = 1 Punkt, der Getroffene friert kurz ein. Hinter den Schneewänden bist du sicher.',
 

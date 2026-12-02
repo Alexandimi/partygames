@@ -6,6 +6,7 @@ const GY0 = TOP + (H - TOP) / 2 - GOAL / 2; const GY1 = GY0 + GOAL;
 
 export default {
   id: 'kicker', name: 'Kicker', icon: '⚽', min: 2, max: 4,
+  predict: true,   // online: eigene Figur bewegt sich sofort (Vorhersage)
   short: 'Fußball im Teamduell – schieß den Ball ins gegnerische Tor!',
   help: 'RICHTUNGSTASTEN = laufen, AKTIONSTASTE = schießen (wenn du am Ball bist). Bei 3–4 Spielern: Team Links gegen Team Rechts. Wer zuerst 5 Tore hat, gewinnt.',
 

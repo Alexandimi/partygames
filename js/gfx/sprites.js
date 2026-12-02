@@ -11,14 +11,17 @@ const MAX = 900;
 const EMOJI_FONT = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 const TEXT_FONT = '"Segoe UI",system-ui,sans-serif';
 
+const seenTxt = new Set();
 function get(key, make) {
   let c = cache.get(key);
-  if (!c) {
-    if (cache.size >= MAX) cache.clear();     // einfach: wenn voll, neu anfangen
-    c = make();
-    cache.set(key, c);
-    stats.made++;
+  if (c) { cache.delete(key); cache.set(key, c); return c; }     // zuletzt benutzt → nach hinten (wird zuletzt verworfen)
+  if (cache.size >= MAX) {                                         // voll: nur die ältesten 15 % wegwerfen, nicht alles
+    let k = Math.ceil(MAX * 0.15);
+    for (const old of cache.keys()) { cache.delete(old); if (--k <= 0) break; }
   }
+  c = make();
+  cache.set(key, c);
+  stats.made++;
   return c;
 }
 function newCanvas(w, h) {
@@ -60,12 +63,19 @@ export function drawEmoji(g, ch, x, y, size, { glow = '', baseline = 'middle' } 
 export function drawText(g, txt, x, y, size, color = '#fff', align = 'center', { weight = 900, outline = false } = {}) {
   txt = String(txt);
   if (!(size >= 2) || !txt) return;
-  if (size > 180) {
-    g.font = `${weight} ${size}px ${TEXT_FONT}`; g.textAlign = align; g.textBaseline = 'middle';
-    g.fillStyle = 'rgba(0,0,0,.5)'; g.fillText(txt, x, y + size / 14); g.fillStyle = color; g.fillText(txt, x, y); return;
-  }
+  // Texte mit Zahlen (Zeit, Punkte) ändern sich oft: beim ERSTEN Mal direkt malen. Erst wenn derselbe Text
+  // wieder gebraucht wird, lohnt sich ein fertiges Bild (so entsteht nicht für jede kurz sichtbare Zahl ein neues).
   const s = step(size);
-  const spr = get(`t|${txt}|${s}|${color}|${weight}|${outline}`, () => {
+  const key = `t|${txt}|${s}|${color}|${weight}|${outline}`;
+  let direct = size > 180;
+  if (!direct && /\d/.test(txt) && !cache.has(key) && !seenTxt.has(key)) { seenTxt.add(key); if (seenTxt.size > 3000) seenTxt.clear(); direct = true; }
+  if (direct) {
+    g.font = `${weight} ${Math.round(size)}px ${TEXT_FONT}`; g.textAlign = align; g.textBaseline = 'middle';
+    if (outline) { g.lineJoin = 'round'; g.lineWidth = size / 5; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(txt, x, y); }
+    else { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillText(txt, x, y + Math.max(1, size / 14)); }
+    g.fillStyle = color; g.fillText(txt, x, y); return;
+  }
+  const spr = get(key, () => {
     const font = `${weight} ${s}px ${TEXT_FONT}`;
     const m = mctx(); m.font = font;
     const pad = Math.ceil(s * 0.25);

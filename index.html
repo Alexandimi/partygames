@@ -26,7 +26,7 @@
     //  Dateien fehlen oder veraltet sind – statt für immer "Lade …".
     // ===================================================================
     (function () {
-      var VERSION = '12';
+      var VERSION = '14';
       function esc(t) { return String(t).replace(/[<>&]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]; }); }
       function show(html) { var a = document.getElementById('app'); if (a) a.innerHTML = '<div class="boot-err">' + html + '</div>'; }
       async function sha1(buf) { var h = await crypto.subtle.digest('SHA-1', buf); return Array.from(new Uint8Array(h)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }

@@ -1,4 +1,43 @@
-# PARTY-HUB – Anleitung (Version 12: Start mit Selbst-Check)
+# PARTY-HUB – Anleitung (Version 14: Wortbombe, neue Kart-Strecke, KI-Prüfung)
+
+> **Neu in Version 14**
+> - 💣 **Neues Party-Spiel „Wortbombe“** (wie „BombParty“ auf jklm.fun): Die Bombe zeigt eine Silbe, z. B. **UNG**.
+>   Wer dran ist, tippt schnell ein Wort, das sie enthält („Wohnung“) → die Bombe wandert weiter. Wann sie
+>   explodiert, weiß niemand – wer sie dann hält, verliert ein Leben. Jedes Wort nur einmal. Wer alle Buchstaben
+>   (A–Z ohne Q, X, Y) gesammelt hat, bekommt ein Leben dazu. Online sehen alle **live**, was gerade getippt wird.
+>   Das Spiel prüft die Wörter mit einem eingebauten Wörterbuch (~54 000 Wörter, `data/woerter.txt`) und erkennt
+>   zusammengesetzte Wörter wie „Haustürschlüssel“ selbst – ganz ohne KI, also ohne Limit.
+> - 🏎️ **Kart-Rennen:** breitere Strecke, **Leitplanken** an den Kurven (man prallt ab und rutscht an ihnen entlang),
+>   der Bildrand ist eine Bande. In **zwei Kurven gibt es keine Leitplanke**: dort fliegt man ins 🌊 **Wasser** bzw.
+>   in den ⚠️ **Abgrund** und wird nach kurzer Pause zurück auf die Strecke gesetzt. Im Gras ist man weniger gebremst.
+> - 👀 **Online-Lobby:** Mitspieler sehen jetzt **live genau das, was der Gastgeber sieht** (Reiter, ausgewähltes Spiel,
+>   Einstellungen, wer mitspielt) – nur auswählen und starten kann weiterhin nur der Gastgeber.
+>   Eigene Fragen des Gastgebers bleiben geheim.
+> - 🩺 **KI-Prüfseite:** `https://DEINE-ADRESSE.vercel.app/api/ai?test=1` zeigt jetzt verständlich, ob der Schlüssel
+>   gefunden wurde, ob er gültig ist und was genau nicht stimmt (mit Lösung). Link auch in den Quiz-Einstellungen
+>   („🩺 KI prüfen“). Leerzeichen/Anführungszeichen im Schlüssel und vertauschte Felder (Groq-Schlüssel im
+>   Gemini-Feld) werden automatisch erkannt.
+
+> **Neu in Version 13**
+
+> **Neu in Version 13** (Kurzfassung)
+> - 🚀 **Online-Minispiele laufen flüssig:** Der Spielstand (20× pro Sekunde) und die Tastendrücke liegen jetzt in
+>   einem **eigenen kleinen Bereich** der Datenbank (z. B. `ABCDLV` neben der Lobby `ABCD`). Vorher hat jedes Gerät
+>   bei **jedem** Spielstand und **jedem** Tastendruck die komplette Lobby (Spieler, Punkte, Brett, Quiz …) neu
+>   eingelesen und neu aufgebaut – das war der Hauptgrund für das Ruckeln mit mehreren Leuten.
+>   Auch die 😀-Reaktionen haben jetzt einen eigenen Bereich (`ABCDEM`).
+> - 🎮 **Deine eigene Figur reagiert sofort** (Kart-Rennen, Münzjagd, Sumo, Schneeball, Plattform-Panik, Kicker,
+>   Pong und 9 weitere): Dein Gerät rechnet deine Figur selbst voraus, statt auf die Antwort des Gastgebers zu
+>   warten (vorher ca. 0,2 Sekunden Verzögerung). Der Gastgeber entscheidet weiterhin, wer gewinnt – kleine
+>   Abweichungen werden unsichtbar ausgeglichen.
+> - 🏗️ **Turmbau:** Die fertigen Türme werden nur noch neu gemalt, wenn ein Block landet (vorher jedes Bild
+>   Hunderte Flächen) → bei 8 Spielern und hohen Türmen ca. **10× weniger Rechenarbeit**.
+> - 🎳 **Bowling:** Pins sind jetzt fertige Bilder statt vieler 3D-Flächen (doppelt so schnell, sehen besser aus).
+> - 🌋 Alle 3D-Minispiele: Dinge außerhalb des Bildes werden gar nicht erst berechnet, runde Körper haben je nach
+>   Größe weniger Ecken (sieht gleich aus, spart viel).
+> - 🧹 Kein regelmäßiges „Hängen“ mehr durch den Bilder-Zwischenspeicher (vorher wurde er alle paar Minuten
+>   komplett geleert und neu aufgebaut).
+> - ✅ **Firebase-Regeln müssen NICHT geändert werden** – die neuen Bereiche passen schon zu den bestehenden Regeln.
 
 > **Neu in Version 12**
 > - 🩺 **Selbst-Check beim Start:** Wenn die Seite nicht starten kann (z. B. weil beim Hochladen auf GitHub eine
@@ -136,11 +175,42 @@ Ist die KI mal nicht erreichbar, nimmt das Spiel automatisch den eingebauten Fra
 **Kontrolle:** Öffne auf GitHub den Ordner `js/board` – dort müssen `maps.js` und `mappick.js` liegen. Fehlt danach
 trotzdem etwas, zeigt dir die Webseite selbst an, welche Datei es ist.
 
+**Neu in Version 14** sind die Dateien `js/quiz/wortbombe.js`, `js/quiz/wortbombe-core.js`,
+`js/online/quiz/wortbombe.js` (Durchgang 1, Ordner `js`) und das Wörterbuch `data/woerter.txt` (Durchgang 2, Ordner `data`).
+Geändert wurde auch `api/ai.js` (KI-Prüfung) – also im Durchgang 2 den Ordner `api` unbedingt mit hochladen.
+
+**⚠️ Wichtig bei einem NEUEN Vercel-Projekt (KI-Probleme!):** Die Schlüssel werden **nicht** aus dem alten Projekt
+übernommen. Vercel → neues Projekt → **Settings → Environment Variables** → `GEMINI_API_KEY` (und gern
+`GROQ_API_KEY`) neu eintragen → danach **Deployments → ⋯ → Redeploy**. Ohne Redeploy sieht die Seite den Schlüssel nicht.
+
+**So testest du Version 14**
+1. `https://DEINE-ADRESSE.vercel.app/api/ai?test=1` öffnen → oben muss „✅ Die KI funktioniert“ stehen.
+   Sonst steht dort genau, was fehlt (z. B. „Kein KI-Schlüssel gefunden“ → Schlüssel eintragen + Redeploy).
+2. Lokal oder online → 🎉 Party → **💣 Wortbombe** mit 2–3 Spielern. Wort mit der Silbe tippen + Enter.
+   Online: Beim anderen Gerät erscheint jeder Buchstabe live über dem Spieler.
+3. Arcade → 🏎️ Kart-Rennen: gegen eine Leitplanke fahren (abprallen), in der Kurve mit 🌊 zu weit
+   rausfahren („Platsch!“, kurz warten, zurück auf die Strecke).
+4. Online-Lobby mit zwei Geräten: Der Gastgeber klickt Reiter und Spiele an – der Gast sieht dasselbe,
+   kann aber nichts anklicken.
+
+**Neu in Version 13** ist die Datei `js/online/predict.js` (sie muss danach im Ordner `js/online` auf GitHub liegen).
+Geändert wurden u. a. `js/online/net-arcade.js`, `js/online/online.js`, `js/online/smooth.js`, `js/gfx/mini3d.js`,
+`js/gfx/sprites.js` und mehrere Minispiele in `js/arcade/` – deshalb wie immer den **ganzen** `js`-Ordner hochladen.
+
+**So testest du Version 13**
+1. Seite öffnen, **Strg + F5**. Unten im Selbst-Check / in `version.json` muss `"version": "13"` stehen.
+2. **Online mit zwei Geräten** (oder zwei Browsern, z. B. Edge + Chrome) → Lobby → Arcade → 🏎️ **Kart-Rennen**:
+   Auf dem Gerät des **Gastes** Gas geben und lenken – das eigene Kart muss **sofort** reagieren, nicht erst
+   kurz danach. Die anderen Karts fahren flüssig.
+3. Online → 🏗️ **Turmbau** mit allen Spielern bis zum Schluss spielen – auch mit hohen Türmen kein Ruckeln.
+4. Während eines Minispiels auf 😀 tippen und ein Emoji schicken – es erscheint bei allen, ohne dass das Spiel hakt.
+5. Online → ⚡ **Schnellster Finger** – die Messung ist weiterhin fair (jedes Gerät misst selbst).
+
 Neu seit Version 11 sind u. a. `js/board/maps.js`, `js/board/mappick.js` und fünf
 Minispiele in `js/arcade/` (`bomben.js`, `huehner.js`, `wolken.js`, `fallschirm.js`, `huetchen.js`).
 Die alte Datei `js/board/map.js` wird nicht mehr gebraucht (kann im Repo bleiben oder gelöscht werden).
 
-**So testest du die Neuerungen**
+**So testest du die Neuerungen aus Version 11**
 0. Party-Brett → Karte **🌋 Vulkaninsel** wählen → an der ersten 🪧 Weggabelung den **Lavapfad** nehmen;
    in Runde 3 bricht der Vulkan aus. Arcade → Filter „🆕 Neu“ zeigt die 5 neuen Minispiele.
 1. Party-Brett mit 2–3 Spielern → nach „Los geht's“ wählt jeder einen Charakter → im Zug zwei Würfel-Knöpfe.
@@ -233,8 +303,9 @@ die Antwort kam zu spät, und das Spiel nahm still den Fragenpool. Jetzt:
   geklappt hat und falls nicht, warum (z. B. „Tageslimit erreicht“).
 - Tippfehler erkennt das Spiel jetzt selbst – die KI wird beim Bewerten seltener gebraucht (spart Kontingent).
 
-**KI-Testseite:** `https://DEINE-ADRESSE.vercel.app/api/ai?test=1` – macht eine echte Mini-Anfrage
-(2 schwere Fragen zum Thema Autos) und zeigt:
+**KI-Testseite:** `https://DEINE-ADRESSE.vercel.app/api/ai?test=1` – prüft jeden eingetragenen Schlüssel mit
+einer echten Mini-Anfrage und erklärt das Ergebnis auf Deutsch (✅/❌ pro Anbieter, mit Lösungsvorschlag).
+Für Technik-Fans: `?test=1&json=1` zeigt dasselbe als JSON. Typische Meldungen:
 - `"ok":true` + Modellname + Beispielfrage → alles funktioniert ✅
 - `"ok":false` + `"fehler"` → dort steht der Grund. Häufig: `429` / „Limit“ = Kontingent für heute leer
   (setzt sich um ca. 9 Uhr deutscher Zeit zurück) → Groq-Schlüssel als Ersatz eintragen.
@@ -334,6 +405,10 @@ Tipp zum Alleine-Testen: Mehrere Fenster im selben Browser – jedes Fenster ist
 - **Firebase Spark:** kostenlos, keine Karte. Grenze u. a. 100 gleichzeitige Verbindungen.
   Wird ein Limit erreicht, stoppt es nur – es kostet nichts. Verbrauch: Realtime Database → Usage.
   Weniger Datenverbrauch: in `js/config.js` `NET_RATE` z. B. auf 15 setzen.
+  Seit Version 13 bekommt jeder Mitspieler nur noch den Spielstand – nicht mehr zusätzlich alle Tastendrücke der
+  anderen. Das spart Datenvolumen (kostenlos sind 10 GB Download pro Monat; ein Minispiel mit 4 Leuten braucht
+  grob 5–10 MB). In der Datenbank entstehen pro Lobby zwei kleine Zusatz-Einträge (`…LV`, `…EM`, wenige KB) –
+  das ist unbedenklich (1 GB Speicher frei).
 - **Vercel Hobby:** kostenlos, aber nur für private / nicht-kommerzielle Projekte
   (keine Werbung, kein Geld verlangen). Die KI-Funktion ist darin enthalten.
 - **Google Gemini (kostenlose Stufe):** kostet nichts, solange **kein Abrechnungskonto** verknüpft ist.
@@ -382,12 +457,16 @@ partyspiele/
     ├── quiz/                   Quiz- & Party-Spiele lokal, helpers.js (Fragen holen: eigene → KI → Pool),
     │                           draw.js (Zeichenfläche für Montagsmaler)
     └── online/                 Lobby, Raum, Firebase, Arcade/Brett/Quiz übers Internet,
-                                smooth.js = weiche Bewegungen bei den Gästen
+                                smooth.js = weiche Bewegungen bei den Gästen,
+                                predict.js = eigene Figur sofort bewegen (Vorhersage)
+                                (Wortbombe: js/quiz/wortbombe*.js + js/online/quiz/wortbombe.js, Wörterbuch data/woerter.txt)
 ```
 
 **Neues Action-Minispiel:** `js/arcade/sprint.js` kopieren (kürzestes Beispiel, kommentiert),
 anpassen, in `js/arcade/index.js` eintragen → läuft lokal, online und auf dem Party-Brett.
 Schöne Beispiele mit den neuen Zeichen-Helfern (`token`, `hud`, `glow`, `banner`): `snake.js`, `ballon.js`.
+Bewegt sich jeder Spieler frei über das Feld (Figuren in `s.me`), zusätzlich `predict: true` eintragen – dann
+reagiert online die eigene Figur sofort (Beispiel: `kart.js`; liegen die Figuren woanders, z. B. `s.run`, dazu `self: 'run'`).
 
 **Fragenpool erweitern:** `data/wissen.json`, `data/millionaer.json`, `data/silben.json` – einfach
 weitere Einträge im gleichen Format dazuschreiben (auf Kommas achten).

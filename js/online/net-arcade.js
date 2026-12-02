@@ -13,6 +13,19 @@ import { sfx } from '../sound.js';
 import { NET_RATE } from '../config.js';
 import { adaptive } from '../arcade/quality.js';
 import { createSmoother } from './smooth.js';
+import { dbSet, dbListen, dbRemove } from './db.js';
+import { createPredictor } from './predict.js';
+
+// ---------------------------------------------------------------------
+//  SCHNELLE DATEN GETRENNT VOM RAUM
+//  Spielstand (20× pro Sekunde), Tasten und Reaktionszeiten liegen in einem
+//  eigenen kleinen Bereich der Datenbank (z. B. "parties2/ABCDLV").
+//  Vorher lagen sie im Raum selbst – dann musste JEDES Gerät bei JEDEM
+//  Spielstand den kompletten Raum (Spieler, Punkte, Brett, Quiz …) neu
+//  einlesen. Das hat die Minispiele online ruckeln lassen.
+// ---------------------------------------------------------------------
+const livePath = (room) => `${room.path}LV`;
+let liveRun = 0;
 
 const BIT = Object.fromEntries(BUTTONS.map((b, i) => [b, 1 << i]));
 const IDX = Object.fromEntries(BUTTONS.map((b, i) => [b, i]));
@@ -30,7 +43,13 @@ export function hostArcade(room, game, players, { title = '' } = {}) {
     let inst = null; let raf = 0; let pub = 0; let result = null; let phase = 'intro';
     const last = {};
 
-    const input = (pl) => room.data?.inputs?.[pl.id] || { m: 0, c: [0, 0, 0, 0, 0] };
+    const LIVE = livePath(room);
+    liveRun = run;
+    let liveIn = {}; let liveRe = {};
+    dbRemove(LIVE);
+    const offIn = dbListen(LIVE + '/in', (v) => { liveIn = v || {}; });
+    const offRe = dbListen(LIVE + '/re', (v) => { liveRe = v || {}; });
+    const input = (pl) => liveIn[pl.id] || { m: 0, c: [0, 0, 0, 0, 0] };
     let clock = 0;                                  // Spielzeit beim Gastgeber (Sekunden)
     const count = (pl, b) => (pl.id === room.pid ? pressCount(b) : (input(pl).c?.[IDX[b]] || 0));
     const api = {
@@ -39,7 +58,7 @@ export function hostArcade(room, game, players, { title = '' } = {}) {
       // (Spiele können damit Timing-Aktionen fair "zurückrechnen".)
       lag: (pl) => (pl.id === room.pid ? 0 : Math.max(0, Math.min(0.6, clock - (input(pl).t ?? clock)))),
       // Faire Messung auf dem eigenen Gerät (nur Spiele mit "fair"): { k, ms, b } oder null
-      report: (pl) => (pl.id === room.pid ? hostRep : room.data?.react?.[pl.id] || null),
+      report: (pl) => (pl.id === room.pid ? hostRep : liveRe[pl.id] || null),
       held: (pl, b) => (pl.id === room.pid ? anyHeld(b) : !!((input(pl).m || 0) & BIT[b])),
       pressed: (pl, b) => {
         const cur = count(pl, b);
@@ -57,6 +76,15 @@ export function hostArcade(room, game, players, { title = '' } = {}) {
         room.update({ 'arcade/phase': 'result', 'arcade/state': inst.s, 'arcade/result': order.map((o) => ({ id: o.player.id, place: o.place, label: o.label, score: o.score })) });
       }
     };
+
+    // Für die Vorhersage bei den Mitspielern: wie viele ihrer Tastendrücke schon verarbeitet sind
+    // und die Zeitmarke ihrer letzten Eingabe (daraus misst jedes Gerät seine eigene Verzögerung)
+    const guests = players.filter((p) => p.id !== room.pid);
+    function echo() {
+      const c = {}; const q = {};
+      guests.forEach((p) => { c[p.id] = BUTTONS.map((b) => last[p.id]?.[b] ?? 0); const iq = input(p).q; if (typeof iq === 'number') q[p.id] = iq; });
+      inst.s._c = c; inst.s._q = q;
+    }
 
     function start() {
       if (phase !== 'intro') return;
@@ -76,7 +104,7 @@ export function hostArcade(room, game, players, { title = '' } = {}) {
         if (phase === 'play') {
           clock += dt;
           inst.update(dt);
-          if (phase === 'play' && t - pub > 1000 / NET_RATE) { pub = t; inst.s._t = Math.round(clock * 1000) / 1000; room.set('arcade/state', inst.s); }
+          if (phase === 'play' && t - pub > 1000 / NET_RATE) { pub = t; inst.s._t = Math.round(clock * 1000) / 1000; inst.s._r = run; if (game.predict) echo(); dbSet(LIVE + '/s', inst.s); }
         }
         if (phase !== 'done') raf = requestAnimationFrame(frame);
       };
@@ -88,6 +116,8 @@ export function hostArcade(room, game, players, { title = '' } = {}) {
       live = null;
       delete room.handlers.arcade;
       room.remove('arcade');
+      offIn(); offRe();
+      setTimeout(() => { if (liveRun === run) dbRemove(LIVE); }, 1500);
       resolve(res);
     }
 
@@ -105,7 +135,6 @@ export function hostArcade(room, game, players, { title = '' } = {}) {
       if (cmd.type === 'quit' && isHostCmd) finish(players.map((p) => ({ player: p, place: 1, score: 0, label: 'abgebrochen' })));
     };
     hostRep = null;
-    room.update({ react: null });
     room.set('arcade', { id: game.id, run, title, players, phase: 'intro' });
   });
 }
@@ -159,6 +188,8 @@ function createView(room, a0) {
   const g = canvas.getContext('2d');
   const aq = adaptive(canvas, g, W, H);   // passt die Auflösung an langsame Geräte an
   const smooth = createSmoother(game.smoothKeys || []);        // weiche Bewegungen trotz nur ~20 Updates pro Sekunde
+  // eigene Figur ohne Verzögerung (nur Mitspieler, nur Spiele mit freier Bewegung)
+  const pred = playing && !room.isHost && game.predict && game.smooth !== false ? createPredictor(game, players, meIdx) : null;
   const overlay = root.querySelector('.arcade-overlay');
   const padBox = root.querySelector('.pads');
   let padsOn = playing && isTouch();
@@ -169,14 +200,21 @@ function createView(room, a0) {
   // Zuschauer-Instanz: wird nur zum Zeichnen benutzt
   const viewer = game.create(players, { W, H, sfx: { hit() {}, coin() {}, bad() {}, step() {} }, held: () => false, pressed: () => false, end() {} });
   let data = a0;
+  // Gäste: schnellen Spielstand direkt aus dem eigenen Datenbank-Bereich lesen
+  let liveS = null;
+  const offLive = room.isHost ? null : dbListen(livePath(room) + '/s', (v) => {
+    if (!v || v._r !== a0.run) return;
+    liveS = v; smooth.push(v); pred?.sync(v);
+  });
   let overlayKey = '';
 
   // eigene Tasten an den Gastgeber schicken
   const sendInput = () => {
     if (!playing || room.isHost) return;
-    const snap = snapshot(); const t = data?.state?._t;
+    const snap = snapshot(); const t = liveS?._t;
     if (typeof t === 'number') snap.t = t;        // welches Bild ich gerade sehe (für faire Zeitmessung)
-    room.set('inputs/' + room.pid, snap);
+    if (pred) snap.q = Math.round(performance.now());   // Zeitmarke: kommt mit dem Spielstand zurück (Verzögerung messen)
+    dbSet(livePath(room) + '/in/' + room.pid, snap);
   };
   // Faire Zeitmessung auf diesem Gerät (z. B. "Schnellster Finger"): Zeit ab dem Moment, in dem
   // ICH das Signal sehe, bis ich drücke. So zählt die Internet-Verzögerung nicht mehr.
@@ -188,7 +226,7 @@ function createView(room, a0) {
     if (fairDone.has(grp)) return;
     fairDone.add(grp);
     const rep = { k: fairKey, ms: Math.round(performance.now() - fairT0), b, n: fairDone.size };
-    if (room.isHost) hostRep = rep; else room.set('react/' + room.pid, rep);
+    if (room.isHost) hostRep = rep; else dbSet(livePath(room) + '/re/' + room.pid, rep);
   }) : null;
   const offChange = onChange(sendInput);
   setTimeout(sendInput, 0);
@@ -242,14 +280,17 @@ function createView(room, a0) {
   const frame = (t) => {
     aq.begin(lastT ? (t - lastT) / 1000 : 0); lastT = t;
     const inst = room.isHost && live && live.run === data.run ? live.inst : viewer;
-    if (inst !== viewer) { /* Gastgeber zeichnet direkt die echte Simulation */ } else if (data.state) viewer.s = (game.smooth === false ? null : smooth.get()) || data.state;
+    if (inst !== viewer) { /* Gastgeber zeichnet direkt die echte Simulation */ } else if (liveS || data.state) {
+      viewer.s = (game.smooth === false ? liveS : smooth.get()) || liveS || data.state;
+      if (pred && data.phase === 'play' && liveS) { pred.tick(); viewer.s = pred.apply(viewer.s); }
+    }
     if (fair && playing) {
       let k = '';
       try { k = (data.phase === 'play' && inst.s && fair.key(inst.s, meIdx)) || ''; } catch (e) { k = ''; }
       if (k !== fairKey) { fairKey = k; fairT0 = performance.now(); }
     }
     g.clearRect(0, 0, W, H);
-    if (data.state || inst !== viewer) inst.draw(g);
+    if (liveS || data.state || inst !== viewer) inst.draw(g);
     else { g.fillStyle = '#0b1020'; g.fillRect(0, 0, W, H); }
     if (data.phase === 'count' && data.startAt) {
       const left = Math.ceil((data.startAt - room.now()) / 1000);
@@ -265,10 +306,14 @@ function createView(room, a0) {
 
   return {
     run: a0.run,
-    update(a) { data = a; if (a.state) smooth.push(a.state); renderOverlay(); },
+    update(a) {
+      data = a;
+      if (a.state && (a.phase !== 'play' || !liveS)) { if (a.phase === 'result') liveS = a.state; smooth.push(a.state); }
+      renderOverlay(); window.__dbgState = () => liveS || data.state; window.__dbgDrawn = () => viewer.s; window.__dbgPred = () => pred?.stats;
+    },
     destroy() {
       cancelAnimationFrame(raf);
-      offChange(); offPress(); offFair?.();
+      offChange(); offPress(); offFair?.(); offLive?.(); pred?.destroy();
       setGameKeys(false);
       clearAll();
       canvas.width = 0; canvas.height = 0;   // Speicher sofort freigeben (iPhone)

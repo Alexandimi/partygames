@@ -10,6 +10,7 @@ import eher from './eher.js';
 import spion from './spion.js';
 import montagsmaler from './montagsmaler.js';
 import slf from './slf.js';
+import wortbombe from './wortbombe.js';
 
-export const ONLINE_QUIZ = [millionaer, schlauer, kartoffel, silben, schaetzen, wahrfalsch, montagsmaler, spion, slf, eher];
-export const NEW_QUIZ = new Set(['schaetzen', 'wahrfalsch', 'montagsmaler', 'spion', 'slf', 'eher']);
+export const ONLINE_QUIZ = [millionaer, schlauer, kartoffel, silben, schaetzen, wahrfalsch, montagsmaler, spion, slf, eher, wortbombe];
+export const NEW_QUIZ = new Set(['wortbombe']);

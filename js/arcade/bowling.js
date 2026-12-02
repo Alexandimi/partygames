@@ -1,6 +1,30 @@
 // BOWLING (3D) – 2–6 Spieler, jeder auf seiner Bahn. 3 Durchgänge à 2 Würfe.
 import { W, H, text, hud, rr, banner } from './engine.js';
 import { Scene3D, mix } from '../gfx/mini3d.js';
+import { cached } from '../gfx/sprites.js';
+
+// Ein stehender Pin als fertiges Bild (statt ihn jedes Bild aus vielen Flächen zu bauen)
+const PIN_W = 0.62; const PIN_H = 1.38;
+function pinImage() {
+  return cached('bowl-pin-v1', 44, 98, (g) => {
+    const w = 44; const h = 98; const cx = w / 2;
+    g.beginPath();
+    g.moveTo(cx - 8, h - 1);
+    g.bezierCurveTo(cx - 22, h - 28, cx - 21, h - 50, cx - 8, h - 66);          // Bauch links
+    g.bezierCurveTo(cx - 5, h - 72, cx - 5, h - 76, cx - 8, h - 82);            // Hals
+    g.bezierCurveTo(cx - 12, h - 98, cx + 12, h - 98, cx + 8, h - 82);          // Kopf
+    g.bezierCurveTo(cx + 5, h - 76, cx + 5, h - 72, cx + 8, h - 66);
+    g.bezierCurveTo(cx + 21, h - 50, cx + 22, h - 28, cx + 8, h - 1);
+    g.closePath();
+    const gr = g.createLinearGradient(0, 0, w, 0);
+    gr.addColorStop(0, '#cbd5e1'); gr.addColorStop(0.35, '#ffffff'); gr.addColorStop(0.75, '#e2e8f0'); gr.addColorStop(1, '#94a3b8');
+    g.fillStyle = gr; g.fill();
+    g.save(); g.clip();
+    g.fillStyle = '#ef4444'; g.fillRect(0, h - 73, w, 4); g.fillRect(0, h - 66, w, 4);   // rote Streifen am Hals
+    g.restore();
+    g.strokeStyle = 'rgba(15,23,42,.35)'; g.lineWidth = 1.2; g.stroke();
+  });
+}
 
 const LW = 5; const Z_START = 14; const Z_PINS = -19; const FRAMES = 3;
 const PIN_SPOTS = [[0, 0], [-0.55, -1], [0.55, -1], [-1.1, -2], [0, -2], [1.1, -2], [-1.65, -3], [-0.55, -3], [0.55, -3], [1.65, -3]];
@@ -88,7 +112,7 @@ export default {
             if (pn[0] > 50) return;
             const x = cx + pn[0]; const z = pn[1];
             if (pn[2]) scene.box(x, 0, z, 0.45, 0.35, 1.3, '#d1d5db', { top: '#f3f4f6' });
-            else { scene.prism(x, 0, z, 0.3, 1.35, 8, '#f8fafc', { rTop: 0.18 }); scene.prism(x, 0.75, z, 0.27, 0.16, 8, '#ef4444'); }
+            else scene.sprite([x, 0, z], (gg, sx, sy, k) => { const w = PIN_W * k; const h = PIN_H * k; if (h > 2) gg.drawImage(pinImage(), sx - w / 2, sy - h, w, h); });
           });
           const b = L.b || [0, Z_START];
           if (L.ph !== 'done' && b[1] > Z_PINS - 7) {

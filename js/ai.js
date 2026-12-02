@@ -110,6 +110,7 @@ export function aiStatusText(st) {
     : st.offline ? '⚠️ KI nicht erreichbar (lokal geöffnet? Die KI läuft nur auf Vercel) – es wird der Fragenpool benutzt.'
       : '⚠️ KI nicht eingerichtet: GEMINI_API_KEY in Vercel eintragen (siehe ANLEITUNG). Bis dahin: Fragenpool.';
   if (st.ready && lastAI) t += lastAI.ok ? ` · zuletzt: ✅ ${lastAI.text}` : `<br><span class="bad-text">⚠️ Letzte KI-Anfrage fehlgeschlagen: ${String(lastAI.text).replace(/[<>&]/g, '')}</span>`;
+  if (!st.offline) t += ` · <a href="${API}?test=1" target="_blank" rel="noopener">🩺 KI prüfen</a>`;
   return t;
 }
 

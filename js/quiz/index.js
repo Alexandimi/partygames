@@ -13,6 +13,7 @@ import eher from './eher.js';
 import spion from './spion.js';
 import montagsmaler from './montagsmaler.js';
 import slf from './slf.js';
+import wortbombe from './wortbombe.js';
 
-export const QUIZ = [millionaer, schlauer, kartoffel, silben, schaetzen, wahrfalsch, montagsmaler, spion, slf, eher];
+export const QUIZ = [millionaer, schlauer, kartoffel, silben, schaetzen, wahrfalsch, montagsmaler, spion, slf, eher, wortbombe];
 export { NEW_QUIZ } from '../online/quiz/index.js';

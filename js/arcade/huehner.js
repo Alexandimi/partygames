@@ -19,6 +19,7 @@ function farmImage() {
 
 export default {
   id: 'huehner', name: 'Hühnerjagd', icon: '🐔', min: 2, max: 8,
+  predict: true,   // online: eigene Figur bewegt sich sofort (Vorhersage)
   short: 'Fang die flinken Hühner – das goldene zählt dreifach!',
   help: 'Lauf mit den Richtungstasten in die Hühner hinein, um sie zu fangen. AKTIONSTASTE = Sprint (alle 3 Sekunden). Die Hühner flüchten vor dir! Das goldene Huhn 🐓✨ bringt 3 Punkte. 35 Sekunden.',
 

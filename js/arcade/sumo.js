@@ -8,6 +8,7 @@ const ACC = 480; const FRICTION = 0.965; const DASH = 360; const VMAX = 340;
 
 export default {
   id: 'sumo', name: 'Eisscholle', icon: '🧊', min: 2, max: 8, is3d: true,
+  predict: true,   // online: eigene Figur bewegt sich sofort (Vorhersage)
   short: '3D: Schubs alle anderen ins Wasser – die Scholle schmilzt!',
   help: 'RICHTUNGSTASTEN = rutschen, AKTIONSTASTE = Rempler (Sprint). Wer ins Wasser fällt, ist raus. Die Scholle wird immer kleiner. Wer zuletzt steht, gewinnt.',
 

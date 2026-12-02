@@ -6,6 +6,7 @@ const TIME = 45; const TOP = 42; const SPEED = 300;
 
 export default {
   id: 'meteor', name: 'Meteoritenregen', icon: '☄️', min: 2, max: 8,
+  predict: true,   // online: eigene Figur bewegt sich sofort (Vorhersage)
   short: 'Rote Kreise = gleich schlägt etwas ein. Weg da!',
   help: 'Mit den RICHTUNGSTASTEN ausweichen. Wo ein roter Kreis erscheint, schlägt kurz danach ein Meteorit ein. 3 Leben – wer am längsten überlebt, gewinnt.',
 

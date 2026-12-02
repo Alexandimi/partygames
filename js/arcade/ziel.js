@@ -6,6 +6,7 @@ const TOP = 42; const TIME = 35; const AIM = 360;
 
 export default {
   id: 'ziel', name: 'Zielscheiben', icon: '🎯', min: 2, max: 8,
+  predict: true,   // online: eigene Figur bewegt sich sofort (Vorhersage)
   short: 'Schieß die Zielscheiben schneller ab als die anderen.',
   help: 'RICHTUNGSTASTEN = Fadenkreuz bewegen, AKTIONSTASTE = schießen. 🎯 = 1 Punkt, ⭐ = 3 Punkte, 💣 = −3 Punkte. Zielscheiben werden mit der Zeit kleiner und verschwinden.',
 

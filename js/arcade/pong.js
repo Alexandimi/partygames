@@ -7,6 +7,7 @@ const TARGET = 5;
 
 export default {
   id: 'pong', name: 'Ping-Pong', icon: '🏓', min: 2, max: 2,
+  predict: true, self: 'pads',   // online: eigene Figur bewegt sich sofort (Vorhersage)
   short: 'Klassisches Pong – wer zuerst 5 Punkte hat.',
   help: 'Schläger mit HOCH/RUNTER bewegen. Wer zuerst 5 Punkte hat, gewinnt.',
 

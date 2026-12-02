@@ -7,6 +7,7 @@ const TOP = 42; const TIME = 40; const R = 70; const SPEED = 240;
 
 export default {
   id: 'huegel', name: 'König des Hügels', icon: '👑', min: 2, max: 8, is3d: true,
+  predict: true,   // online: eigene Figur bewegt sich sofort (Vorhersage)
   short: '3D: Halte dich allein im Kreis – Punkte gibt’s nur ohne Gesellschaft!',
   help: 'RICHTUNGSTASTEN = laufen, AKTIONSTASTE = Rempler. Stehst du ALLEIN im leuchtenden Kreis, bekommst du Punkte. Der Kreis wandert! Schubs die anderen raus.',
 

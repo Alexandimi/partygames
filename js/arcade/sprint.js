@@ -24,6 +24,7 @@ const GOAL = W - 120;
 
 export default {
   id: 'sprint', name: 'Tasten-Sprint', icon: '🏃', min: 2, max: 4,
+  predict: true, self: 'run',   // online: eigene Figur bewegt sich sofort (Vorhersage)
   short: 'Links-Rechts-Links-Rechts so schnell du kannst!',
   help: 'Abwechselnd LINKS und RECHTS drücken. Zweimal dieselbe Taste zählt nicht! Wer zuerst im Ziel ist, gewinnt.',
 

@@ -5,8 +5,8 @@
 //  Bilder). Deshalb wird zwischen zwei Ständen weich übergeblendet –
 //  aber nur bei Positionen (x, y, z) und Winkeln, nie bei Punkten o. Ä.
 // =====================================================================
-const POS = new Set(['x', 'y', 'z', 'px', 'py']);
-const ANG = new Set(['a', 'ang', 'angle', 'rot']);
+export const POS = new Set(['x', 'y', 'z', 'px', 'py']);
+export const ANG = new Set(['a', 'ang', 'angle', 'rot']);
 const JUMP = 160;       // größere Sprünge (z. B. Neustart, Teleport) nicht überblenden
 
 function mix(a, b, k, key, extra) {

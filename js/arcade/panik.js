@@ -8,6 +8,7 @@ const tileAt = (x, z) => { const c = Math.round((x - X0) / T); const r = Math.ro
 
 export default {
   id: 'panik', name: 'Plattform-Panik', icon: '🌋', min: 2, max: 8, is3d: true,
+  predict: true,   // online: eigene Figur bewegt sich sofort (Vorhersage)
   short: '3D: Die Platten unter dir stürzen in die Lava – wer bleibt am längsten oben?',
   help: 'RICHTUNGSTASTEN = laufen, AKTIONSTASTE = springen. Jede Platte, auf der du stehst, wackelt kurz und fällt dann in die Lava. Spring über Löcher! Wer runterfällt, ist raus. Der Letzte gewinnt.',
 
@@ -70,7 +71,10 @@ export default {
           const y = tt < 0 ? tt * tt * -6 : 0;
           const base = (c + r) % 2 ? '#0e7490' : '#6d28d9';
           const col = tt > 0 ? mix(base, '#ef4444', Math.min(1, (1.4 - tt) / 1.2)) : base;
-          scene.box(x + shake, y - 1.2, z, T - 0.25, 1.2, T - 0.25, mix(col, '#000000', 0.3), { top: col, under: true });
+          // Seiten, die von einer ruhigen Nachbarplatte verdeckt sind, gar nicht erst zeichnen (spart viel)
+          const calm = (cc, rr) => cc >= 0 && rr >= 0 && cc < COLS && rr < ROWS && s.tiles[rr * COLS + cc] === 0;
+          const skip = tt === 0 ? (calm(c + 1, r) ? 'r' : '') + (calm(c - 1, r) ? 'l' : '') : '';
+          scene.box(x + shake, y - 1.2, z, T - 0.25, 1.2, T - 0.25, mix(col, '#000000', 0.3), { top: col, under: true, skip });
         });
         (s.me || []).forEach((m, i) => {
           if (m.out) { const yy = -m.fall * m.fall * 14; if (yy > -14) pawn(scene, m.x, yy, m.z, players[i], { r: 0.85 }); return; }

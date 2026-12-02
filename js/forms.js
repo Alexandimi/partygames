@@ -16,6 +16,12 @@ export function fieldHtml(f, val) {
 export const formHtml = (id, fields) =>
   `<form id="settings-form" class="settings" data-form="${id}" onsubmit="return false">${fields.map((f) => fieldHtml(f, (S.settings[id] || {})[f.key] ?? f.default)).join('')}</form>`;
 
+// Nur zum Ansehen (online: Mitspieler sehen die Einstellungen des Gastgebers, können sie aber nicht ändern)
+export const formView = (fields, values = {}) =>
+  `<form class="settings settings-ro" onsubmit="return false">${fields.map((f) => (f.type === 'textarea'
+    ? `<label class="field full"><span>${esc(f.label)}</span><div class="ro-note">${values[f.key] ? '✍️ vom Gastgeber ausgefüllt (geheim)' : '– leer –'}</div></label>`
+    : fieldHtml(f, values[f.key] ?? f.default))).join('')}</form>`;
+
 export function readForm(id, fields) {
   const form = document.getElementById('settings-form');
   const out = {};

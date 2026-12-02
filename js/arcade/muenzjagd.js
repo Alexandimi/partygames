@@ -8,6 +8,7 @@ const r1 = (n) => Math.round(n * 10) / 10;
 
 export default {
   id: 'muenzjagd', name: 'Münzjagd', icon: '🪙', min: 2, max: 4,
+  predict: true,   // online: eigene Figur bewegt sich sofort (Vorhersage)
   short: 'Sammle in 30 Sekunden die meisten Münzen.',
   help: 'Mit den RICHTUNGSTASTEN laufen und Münzen einsammeln. Große Münzen = 5. Stachelkugeln kosten 3 Münzen!',
 

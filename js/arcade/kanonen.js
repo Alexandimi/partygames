@@ -6,6 +6,7 @@ const R = 13; const TIME = 50; const SPEED = 8.5;
 
 export default {
   id: 'kanonen', name: 'Kanonen-Chaos', icon: '🏴‍☠️', min: 2, max: 8, is3d: true,
+  predict: true,   // online: eigene Figur bewegt sich sofort (Vorhersage)
   short: '3D: Spring über die rollenden Kanonenkugeln und bleib auf der Plattform!',
   help: 'RICHTUNGSTASTEN = laufen, AKTIONSTASTE = springen. Von allen Seiten rollen Kanonenkugeln über die runde Plattform. Getroffen = ein Leben weniger und weggeschleudert. Runtergefallen = auch. 3 Leben – wer am längsten durchhält, gewinnt!',
 
