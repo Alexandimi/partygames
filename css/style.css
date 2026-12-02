@@ -771,7 +771,7 @@ fieldset.ro .ro-start:disabled { opacity: .55; }
 
 /* ---------- Wortbombe ---------- */
 .wb-wrap { display: flex; flex-direction: column; align-items: center; gap: .6rem; }
-.wb-ring { position: relative; width: min(92vw, 600px); aspect-ratio: 1 / .86; margin: .2rem auto 2.6rem; }
+.wb-ring { position: relative; width: min(100%, 600px); aspect-ratio: 1 / .86; margin: .2rem auto 2.6rem; }
 .wb-seat { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; width: 128px; text-align: center; transition: transform .25s; }
 .wb-seat .wb-av { font-size: 2.1rem; width: 58px; height: 58px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.06); border: 3px solid var(--c); box-shadow: 0 6px 18px rgba(0,0,0,.35); }
 .wb-seat .wb-name { font-weight: 800; font-size: .9rem; max-width: 128px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -802,4 +802,4 @@ fieldset.ro .ro-start:disabled { opacity: .55; }
 .wb-sylt { color: #fdba74; letter-spacing: 1px; }
 @keyframes wbPulse { 50% { transform: scale(1.08); } }
 @keyframes wbWobble { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) scale(1.04); } }
-@media (max-width: 600px) { .wb-seat { width: 96px; } .wb-seat .wb-av { width: 46px; height: 46px; font-size: 1.6rem; } .wb-letters { display: none; } }
+@media (max-width: 600px) { .wb-seat { width: 80px; } .wb-seat .wb-name { max-width: 80px; } .wb-arrow { height: 40%; } .wb-seat .wb-av { width: 46px; height: 46px; font-size: 1.6rem; } .wb-letters { display: none; } }

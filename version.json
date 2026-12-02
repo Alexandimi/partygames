@@ -1,7 +1,7 @@
 {
- "version": "14",
+ "version": "15",
  "files": {
-  "css/style.css": "c22ace87827143a8c1defa93bebdeda0892c5ea5",
+  "css/style.css": "fb723ccefe57ada5099ebf5f056956201e5ec5d8",
   "data/begriffe.json": "6385b0c164a9e6a714e8b58416a183d9b77f86e8",
   "data/eher.json": "1e6f92b8214c570cb1639128ab740016830574ed",
   "data/millionaer.json": "15d443df369d1c1d823854b1a560961218623c1f",
@@ -97,7 +97,7 @@
   "js/quiz/slf.js": "1d8869edc516fddca09374473be52fe8a56e6a9f",
   "js/quiz/spion.js": "b321c75e0189124516a71cc1d6ec28f5a8ade471",
   "js/quiz/wahrfalsch.js": "f027429b516abc4d755d175dbee2b76f12fe8653",
-  "js/quiz/wortbombe-core.js": "e9d74a8ad1c9b29c09761844b279bb3de8c00dc3",
+  "js/quiz/wortbombe-core.js": "bda63b805988b0c80ab83fa2176ef6940fd58143",
   "js/quiz/wortbombe.js": "1b0a0521e3e0c4106f606d3bdc3b6c6456f37b18",
   "js/sound.js": "8cccbd0ce4b9730dd8434a927b0d8a4619669001",
   "js/speech.js": "0e7868304d7e22ff4266bd7668b3322f4185f066",

@@ -1,4 +1,10 @@
-# PARTY-HUB – Anleitung (Version 14: Wortbombe, neue Kart-Strecke, KI-Prüfung)
+# PARTY-HUB – Anleitung (Version 15: Wortbombe, neue Kart-Strecke, KI-Prüfung)
+
+> **Neu in Version 15**
+> - 📦 **Kleines Update-Paket** mit nur den geänderten Dateien + Hilfe, falls GitHub bei „Processing your files“ hängt (Abschnitt 0).
+> - 🔍 Alle 11 Quiz- und Party-Spiele lokal und online (Gastgeber + 2 Mitspieler, PC und Handy) automatisch
+>   durchgeklickt: keine Fehler. Wortbombe passt jetzt auch auf schmale Handys (war 8 Pixel zu breit).
+> - Sonst wie Version 14 (siehe unten).
 
 > **Neu in Version 14**
 > - 💣 **Neues Party-Spiel „Wortbombe“** (wie „BombParty“ auf jklm.fun): Die Bombe zeigt eine Silbe, z. B. **UNG**.
@@ -152,6 +158,28 @@ Ist die KI mal nicht erreichbar, nimmt das Spiel automatisch den eingebauten Fra
 ---
 
 ## 0. UPDATE einspielen (wenn die Seite schon online ist)
+
+### ⭐ Am einfachsten: das kleine Update-Paket (Version 15)
+Wenn bei dir **Version 13 schon online** war, musst du nur **15 Dateien** hochladen statt über 100:
+1. `partyspiele-UPDATE-v15.zip` entpacken → Ordner `UPDATE-v15` öffnen.
+2. Auf GitHub in dein Repo → **Add file → Upload files**.
+3. **Alles aus dem Ordner `UPDATE-v15` markieren** (Strg + A: die Ordner `api`, `css`, `data`, `js` und die Dateien
+   `index.html`, `version.json`, `ANLEITUNG.md`) und ins GitHub-Fenster ziehen → **Commit changes**.
+   Das dauert normalerweise unter einer Minute. Die Ordner landen automatisch an der richtigen Stelle.
+4. Nach ca. 1 Minute hat Vercel neu veröffentlicht → Seite mit **Strg + F5** laden.
+   Fehlt doch noch etwas, zeigt die Seite selbst an, welche Datei (Selbst-Check).
+
+### 🐢 GitHub hängt bei „Processing your files“?
+Das passiert, wenn man sehr viele Dateien auf einmal hochlädt – GitHub verarbeitet sie dann manchmal endlos.
+- **Nicht länger als 3 Minuten warten.** Tab schließen, Repo neu öffnen. Es wurde dann **nichts** geändert
+  (GitHub speichert entweder alles oder nichts) – du kannst gefahrlos neu anfangen.
+- **In kleinen Portionen hochladen** (höchstens ca. 30 Dateien pro „Commit changes“). Trick: Auf GitHub erst in
+  den passenden Ordner klicken (z. B. `js`), **dann** „Add file → Upload files“ – dann landen die Dateien in
+  diesem Ordner. So z. B.: ① in `js` den Ordner `arcade` hochladen, ② in `js` alle übrigen Ordner und Dateien,
+  ③ im Hauptordner `api`, `css`, `data`, `icons` und die einzelnen Dateien.
+- Bei hartnäckigem Hängen: anderer Browser (Chrome statt Edge) oder vorher **Strg + Shift + Entf** (Cache leeren).
+
+### Komplettes Hochladen (nur bei einem neuen Repo oder wenn du unsicher bist, was online ist)
 
 > GitHub nimmt im Browser **höchstens 100 Dateien pro Hochladen**. Das Spiel hat über 100 Dateien.
 > Deshalb **zwei Durchgänge**, jeweils mit eigenem „Commit changes“.
